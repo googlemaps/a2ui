@@ -74,11 +74,15 @@ class PinTest(unittest.TestCase):
 class PlacePrimaryTypeTest(unittest.TestCase):
   """Tests for the supported POI taxonomy."""
 
+  def _supported_types(self) -> tuple[str, ...]:
+    inner_literal = typing.get_args(common.PlacePrimaryType)[0]
+    return typing.get_args(inner_literal)
+
   def test_matches_supported_taxonomy(self):
     # Pinned so that adding or removing a category is a deliberate edit that
     # also has to be mirrored in the client lookups and the agent skills.
     self.assertEqual(
-        typing.get_args(common.PlacePrimaryType),
+        self._supported_types(),
         (
             "food_and_drink",
             "outdoor",
@@ -96,7 +100,7 @@ class PlacePrimaryTypeTest(unittest.TestCase):
     )
 
   def test_pin_accepts_every_supported_type(self):
-    for place_primary_type in typing.get_args(common.PlacePrimaryType):
+    for place_primary_type in self._supported_types():
       with self.subTest(placePrimaryType=place_primary_type):
         pin = common.Pin(
             lat=1.0,
@@ -106,17 +110,70 @@ class PlacePrimaryTypeTest(unittest.TestCase):
         )
         self.assertEqual(pin.placePrimaryType, place_primary_type)
 
-  def test_pin_rejects_retired_types(self):
-    # `service` was split into `gas_station`/`bank`, and `closed` was dropped.
-    for place_primary_type in ("service", "closed"):
+  def test_pin_coerces_unrecognized_and_retired_types_to_generic(self):
+    for place_primary_type in (
+        "service",
+        "closed",
+        "transit",
+        "train_station",
+        "transit_station",
+        "sushi_restaurant",
+    ):
       with self.subTest(placePrimaryType=place_primary_type):
-        with self.assertRaises(pydantic.ValidationError):
+        pin = common.Pin(
+            lat=1.0,
+            lng=2.0,
+            label="Place",
+            placePrimaryType=place_primary_type,
+        )
+        self.assertEqual(pin.placePrimaryType, "generic")
+
+  def test_pin_normalizes_case_and_whitespace_for_supported_types(self):
+    pin = common.Pin(
+        lat=1.0,
+        lng=2.0,
+        label="Place",
+        placePrimaryType="  FOOD_AND_DRINK ",
+    )
+    self.assertEqual(pin.placePrimaryType, "food_and_drink")
+
+  def test_pin_preserves_explicit_none_place_primary_type(self):
+    pin = common.Pin(
+        lat=1.0,
+        lng=2.0,
+        label="Place",
+        placePrimaryType=None,
+    )
+    self.assertIsNone(pin.placePrimaryType)
+
+  def test_place_primary_type_rejects_none_instead_of_coercing(self):
+    adapter = pydantic.TypeAdapter(common.PlacePrimaryType)
+    with self.assertRaisesRegex(
+        pydantic.ValidationError, r"type=literal_error.*input_value=None"
+    ):
+      adapter.validate_python(None)
+
+  def test_pin_rejects_non_string_place_primary_type(self):
+    for invalid_value in (123, True, ["retail"], {"type": "retail"}):
+      with self.subTest(placePrimaryType=invalid_value):
+        with self.assertRaises(pydantic.ValidationError) as ctx:
           common.Pin(
               lat=1.0,
               lng=2.0,
               label="Place",
-              placePrimaryType=place_primary_type,
+              placePrimaryType=invalid_value,
           )
+        self.assertEqual(ctx.exception.errors()[0]["type"], "literal_error")
+
+  def test_pin_json_schema_preserves_enum_constraint(self):
+    schema = common.Pin.model_json_schema()
+    prop_schema = schema["properties"]["placePrimaryType"]
+    enum_branches = [
+        branch["enum"]
+        for branch in prop_schema.get("anyOf", [])
+        if "enum" in branch
+    ]
+    self.assertEqual(enum_branches, [list(self._supported_types())])
 
 
 class NormalizationHelpersTest(unittest.TestCase):

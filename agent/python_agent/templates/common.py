@@ -15,11 +15,11 @@
 """Shared schema models and primitive types for MAUI template bundles."""
 
 import re
-from typing import Any, Literal
+from typing import Annotated, Any, Literal, get_args
 
 import pydantic
 
-PlacePrimaryType = Literal[
+_PlacePrimaryTypeLiteral = Literal[
     "food_and_drink",
     "outdoor",
     "retail",
@@ -32,6 +32,32 @@ PlacePrimaryType = Literal[
     "airport",
     "parking",
     "generic",
+]
+
+_VALID_PLACE_PRIMARY_TYPES: frozenset[str] = frozenset(
+    get_args(_PlacePrimaryTypeLiteral)
+)
+
+
+def _coerce_place_primary_type(value: Any) -> Any:
+  """Coerces unrecognized placePrimaryType strings to 'generic'.
+
+  Args:
+    value: Raw field value passed to Pydantic validation.
+
+  Returns:
+    The normalized category string or 'generic' for string inputs, or the
+    original value unchanged when it is not a string (including None).
+  """
+  if not isinstance(value, str):
+    return value
+  normalized = value.lower().strip()
+  return normalized if normalized in _VALID_PLACE_PRIMARY_TYPES else "generic"
+
+
+PlacePrimaryType = Annotated[
+    _PlacePrimaryTypeLiteral,
+    pydantic.BeforeValidator(_coerce_place_primary_type),
 ]
 
 
