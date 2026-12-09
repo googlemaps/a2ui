@@ -340,7 +340,12 @@ class BaseTemplateTool(BaseTool):
         "surface_id": validated_data["surface_id"],
         "template": self.template_name,
         "latency_ms": round(elapsed_ms, 2),
-        "message": f"Successfully rendered {self.template_name} UI interface.",
+        "message": (
+            f"Successfully rendered {self.template_name} UI interface. The map"
+            " and all text fields you passed have already been displayed to the"
+            " user; do not repeat the summary, place list, or details in your"
+            " follow-up response."
+        ),
     }
 
 
