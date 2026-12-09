@@ -15,8 +15,8 @@
  */
 
 import {A2uiController, A2uiLitElement} from '@a2ui/lit/v0_9';
-import {structuralStyles} from '@a2ui/web_core/v0_8';
-import {ComponentApi, DynamicNumberSchema, DynamicStringSchema} from '@a2ui/web_core/v0_9';
+import {structuralStyles} from '@a2ui/web_core';
+import {ComponentApi, DynamicNumberSchema, DynamicStringSchema,} from '@a2ui/web_core/v0_9';
 import {ContextConsumer} from '@lit/context';
 import {adoptStyles, css, html, LitElement, nothing, PropertyValues} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
@@ -24,15 +24,52 @@ import {styleMap} from 'lit/directives/style-map.js';
 import {z} from 'zod';
 
 import {AnchorMarker} from './anchor_marker';
-import {attributionIdsContext, attributionIdsConverter, resolveAttributionIds} from './attribution';
+import {attributionIdsContext, attributionIdsConverter, resolveAttributionIds,} from './attribution';
 import {loadMapsLibrary} from './maps_api_loader';
-import {MarkerElementOptions, PLACE_PIN_MARKER_STYLES, PlacePinMarker} from './place_pin_marker';
+import {MarkerElementOptions, PLACE_PIN_MARKER_STYLES, PlacePinMarker,} from './place_pin_marker';
 
 const sheet = new CSSStyleSheet();
 sheet.replaceSync(structuralStyles);
 
 enum UIStrings {
   MAP_VIEW = 'Map View',
+}
+
+function isFiniteCoordinate < T extends {
+  lat?: unknown;
+  lng?: unknown
+}
+> (
+      point: T|null|undefined,
+      ): point is T&{
+  lat: number;
+  lng: number
+}
+{
+  return (
+      !!point && typeof point.lat === 'number' && Number.isFinite(point.lat) &&
+      typeof point.lng === 'number' && Number.isFinite(point.lng));
+}
+
+function formatRouteEndpoint(pin: MapPinProps): string {
+  const placeId = typeof pin.placeId === 'string' ? pin.placeId.trim() : '';
+  if (placeId) {
+    return placeId.startsWith('places/') ? placeId : `places/${placeId}`;
+  }
+  return `${pin.lat},${pin.lng}`;
+}
+
+interface RouteProps {
+  origin: MapPinProps;
+  destination: MapPinProps;
+}
+
+function getRouteKey(
+    route: RouteProps,
+    travelMode: string|null|undefined,
+    ): string {
+  return `${formatRouteEndpoint(route.origin)}|${
+      formatRouteEndpoint(route.destination)}|${travelMode ?? ''}`;
 }
 
 let nextMarkerId = 0;
@@ -98,7 +135,10 @@ export const GoogleMapApi = {
   name: 'GoogleMap',
   schema:
       z.object({
-         center: DynamicLatLngSchema.describe('The center point of the map.')
+         center: DynamicLatLngSchema
+                     .describe(
+                         'The center point of the map.',
+                         )
                      .optional(),
          zoom: DynamicNumberSchema.describe('The zoom level.').optional(),
          tilt: DynamicNumberSchema.describe('The tilt angle.').optional(),
@@ -107,20 +147,27 @@ export const GoogleMapApi = {
                    .default('roadmap')
                    .describe('The map mode.')
                    .optional(),
-         anchorMarker:
-             AnchorMarkerSchema.describe('The anchor marker location.')
-                 .optional(),
+         anchorMarker: AnchorMarkerSchema
+                           .describe(
+                               'The anchor marker location.',
+                               )
+                           .optional(),
          markers: z.array(MapPinSchema).describe('List of markers.').optional(),
          origin: DynamicLatLngSchema.describe('Origin for routes.').optional(),
-         destination:
-             DynamicLatLngSchema.describe('Destination for routes.').optional(),
+         destination: DynamicLatLngSchema
+                          .describe(
+                              'Destination for routes.',
+                              )
+                          .optional(),
          travelMode: z.enum(['driving', 'walking', 'bicycling', 'transit'])
                          .describe('Travel mode for routes.')
                          .optional(),
-         routes: z.array(z.object({
-                    origin: MapPinSchema,
-                    destination: MapPinSchema,
-                  }))
+         routes: z.array(
+             z.object({
+               origin: MapPinSchema,
+               destination: MapPinSchema,
+             }),
+             )
                      .describe('Array of routes.')
                      .optional(),
        }).strict(),
@@ -128,7 +175,7 @@ export const GoogleMapApi = {
 
 declare global {
   interface Map3DElement {
-    center: {lat: number, lng: number, altitude?: number};
+    center: {lat: number; lng: number; altitude?: number};
     range: number;
     tilt: number;
     heading: number;
@@ -153,13 +200,13 @@ export class GoogleMap extends A2uiLitElement<typeof GoogleMapApi> {
   };
 
   // Force Lit renderer to respect shadowRootOptions.
-  protected override createRenderRoot() {
+  protected override createRenderRoot(): ShadowRoot {
     const renderRoot = this.attachShadow(
-      (this.constructor as typeof LitElement).shadowRootOptions,
+        (this.constructor as typeof LitElement).shadowRootOptions,
     );
     adoptStyles(
-      renderRoot,
-      (this.constructor as typeof LitElement).elementStyles,
+        renderRoot,
+        (this.constructor as typeof LitElement).elementStyles,
     );
     return renderRoot;
   }
@@ -183,9 +230,9 @@ export class GoogleMap extends A2uiLitElement<typeof GoogleMapApi> {
   /** The comma-separated `internal-usage-attribution-ids` value. */
   private get attributionIds(): string {
     return resolveAttributionIds(
-               this.attributionIdsConsumer.value,
-               this.additionalAttributionIds,
-               )
+        this.attributionIdsConsumer.value,
+        this.additionalAttributionIds,
+        )
         .join(',');
   }
 
@@ -207,6 +254,7 @@ export class GoogleMap extends A2uiLitElement<typeof GoogleMapApi> {
   private routesLoadPromise: Promise<google.maps.RoutesLibrary|null>|null =
       null;
   private routesLoaded = false;
+  private readonly failedRouteKeys = new Set<string>();
   private markerUpdateSeq = 0;
   private colorScheme: 'LIGHT'|'DARK'|null = null;
   private themeObserver?: MutationObserver;
@@ -263,10 +311,13 @@ export class GoogleMap extends A2uiLitElement<typeof GoogleMapApi> {
     // Initiate loading of the Maps 3D library.
     void this.ensureMaps3DLoaded();
     this.syncColorScheme();
-    this.colorSchemeMediaQuery =
-        window.matchMedia?.('(prefers-color-scheme: dark)');
+    this.colorSchemeMediaQuery = window.matchMedia?.(
+        '(prefers-color-scheme: dark)',
+    );
     this.colorSchemeMediaQuery?.addEventListener(
-        'change', this.syncColorScheme);
+        'change',
+        this.syncColorScheme,
+    );
     this.themeObserver = new MutationObserver(this.syncColorScheme);
     const observeOpts: MutationObserverInit = {
       attributes: true,
@@ -282,7 +333,9 @@ export class GoogleMap extends A2uiLitElement<typeof GoogleMapApi> {
 
   override disconnectedCallback(): void {
     this.colorSchemeMediaQuery?.removeEventListener(
-        'change', this.syncColorScheme);
+        'change',
+        this.syncColorScheme,
+    );
     this.colorSchemeMediaQuery = undefined;
     this.themeObserver?.disconnect();
     this.themeObserver = undefined;
@@ -308,10 +361,10 @@ export class GoogleMap extends A2uiLitElement<typeof GoogleMapApi> {
        * map-level color scheme onto that property; when the map is left at its
        * default (FOLLOW_SYSTEM), the markers inherit the host page's scheme.
        */
-      gmp-map-3d[color-scheme="DARK" i] {
+      gmp-map-3d[color-scheme='DARK' i] {
         color-scheme: dark;
       }
-      gmp-map-3d[color-scheme="LIGHT" i] {
+      gmp-map-3d[color-scheme='LIGHT' i] {
         color-scheme: light;
       }
     `,
@@ -342,13 +395,12 @@ export class GoogleMap extends A2uiLitElement<typeof GoogleMapApi> {
       return markers
           .map(
               (marker: any) => ({
-                lat: marker.lat ?? 0 as number,
-                lng: marker.lng ?? 0 as number,
+                lat: marker.lat ?? (0 as number),
+                lng: marker.lng ?? (0 as number),
                 label: (marker.label ?? '') as string,
                 placePrimaryType: marker.placePrimaryType as string | undefined,
-                collisionBehavior: marker.collisionBehavior as
-                        google.maps.CollisionBehavior |
-                    undefined,
+                collisionBehavior: marker.collisionBehavior as |
+                    google.maps.CollisionBehavior | undefined,
               }))
           .filter(filterMarkerFn)
           .sort((a, b) => b.lat - a.lat);
@@ -357,12 +409,22 @@ export class GoogleMap extends A2uiLitElement<typeof GoogleMapApi> {
     return [];
   }
 
+  private handleRouteError(routeKey: string): void {
+    if (this.failedRouteKeys.has(routeKey)) return;
+    this.failedRouteKeys.add(routeKey);
+    void this.updateMarkers();
+  }
+
+  private handleRouteLoad(routeKey: string): void {
+    if (!this.failedRouteKeys.delete(routeKey)) return;
+    void this.updateMarkers();
+  }
+
   override updated(changedProperties: PropertyValues): void {
     super.updated(changedProperties);
     const props = this.controller.props;
     if (!props) return;
 
-    const center = this.getCenter();
     const markers = props.markers;
     const routes = props.routes;
 
@@ -372,7 +434,22 @@ export class GoogleMap extends A2uiLitElement<typeof GoogleMapApi> {
       void this.ensureRoutesLoaded();
     }
 
-    if (markers !== this.prevMarkers || routes !== this.prevRoutes) {
+    let failedRoutesPruned = false;
+    if (this.failedRouteKeys.size > 0) {
+      const activeRouteKeys = new Set(
+          (routes ||
+           []).map((route: RouteProps) => getRouteKey(route, props.travelMode)),
+      );
+      for (const key of this.failedRouteKeys) {
+        if (!activeRouteKeys.has(key)) {
+          this.failedRouteKeys.delete(key);
+          failedRoutesPruned = true;
+        }
+      }
+    }
+
+    if (markers !== this.prevMarkers || routes !== this.prevRoutes ||
+        failedRoutesPruned) {
       this.prevMarkers = markers;
       this.prevRoutes = routes;
       void this.updateMarkers();
@@ -389,15 +466,42 @@ export class GoogleMap extends A2uiLitElement<typeof GoogleMapApi> {
 
     const markers = this.resolveMarkers();
     const anchorMarker = props.anchorMarker;
-    const destination = props.destination;
     const routes = props.routes || [];
+
+    if (this.failedRouteKeys.size > 0 && routes.length > 0) {
+      const seen = new Set(
+          markers.map(
+              (m) => `${m.lat.toFixed(6)},${m.lng.toFixed(6)},${m.label}`,
+              ),
+      );
+      for (const route of routes) {
+        if (!this.failedRouteKeys.has(getRouteKey(route, props.travelMode))) {
+          continue;
+        }
+        for (const pin of [route.origin, route.destination]) {
+          if (!isFiniteCoordinate(pin)) continue;
+          const label = (pin.label ?? '') as string;
+          const key = `${pin.lat.toFixed(6)},${pin.lng.toFixed(6)},${label}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          markers.push({
+            lat: pin.lat,
+            lng: pin.lng,
+            label,
+            placePrimaryType: pin.placePrimaryType as string | undefined,
+          });
+        }
+      }
+      markers.sort((a, b) => b.lat - a.lat);
+    }
 
     const elements = markers.map(
         ({lat, lng, label, placePrimaryType}) => new PlacePinMarker({
                                                    position: {lat, lng},
                                                    label,
                                                    placePrimaryType,
-                                                 }).getElement());
+                                                 }).getElement(),
+    );
 
     if (anchorMarker && !routes.length) {
       const {lat, lng} = anchorMarker as MapPinProps;
@@ -454,23 +558,30 @@ export class GoogleMap extends A2uiLitElement<typeof GoogleMapApi> {
     return html`
       <section aria-label="${UIStrings.MAP_VIEW}" style=${styleMap(style)}>
         ${routes.length > 0 && !this.routesLoaded ? nothing : html`<gmp-map-3d
-          center="${lat},${lng},0"
-          tilt="${tilt}"
-          mode="${mode}"
-          max-tilt=${mode === 'ROADMAP' ? '0' : nothing}
-          heading="${heading}"
-          color-scheme=${this.colorScheme ?? nothing}
-          map-id="2d6e1a27a57efe3c9479f6fc"
-          internal-usage-attribution-ids="${this.attributionIds}"
-        >${routes.map((route: any) => html`
-          <gmp-route-3d
-            origin="${route.origin.lat},${route.origin.lng}"
-            destination="${route.destination.lat},${route.destination.lng}"
-            travel-mode="${props.travelMode || nothing}"
-            autofits-camera
-            internal-usage-attribution-ids="${this.attributionIds}"
-          ></gmp-route-3d>`)}
-        </gmp-map-3d>`}
+              center="${lat},${lng},0"
+              tilt="${tilt}"
+              mode="${mode}"
+              max-tilt=${mode === 'ROADMAP' ? '0' : nothing}
+              heading="${heading}"
+              color-scheme=${this.colorScheme ?? nothing}
+              map-id="2d6e1a27a57efe3c9479f6fc"
+              internal-usage-attribution-ids="${this.attributionIds}"
+              >${routes.map((route: RouteProps) => {
+      const routeKey = getRouteKey(route, props.travelMode);
+      return html` <gmp-route-3d
+                    origin="${formatRouteEndpoint(route.origin)}"
+                    destination="${formatRouteEndpoint(route.destination)}"
+                    travel-mode="${props.travelMode || nothing}"
+                    autofits-camera
+                    internal-usage-attribution-ids="${this.attributionIds}"
+                    @gmp-load=${() => {
+        this.handleRouteLoad(routeKey);
+      }}
+                    @gmp-error=${() => {
+        this.handleRouteError(routeKey);
+      }}></gmp-route-3d>`;
+    })}
+            </gmp-map-3d>`}
       </section>
     `;
   }
