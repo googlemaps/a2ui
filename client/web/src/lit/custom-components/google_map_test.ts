@@ -17,6 +17,7 @@ import '../a2ui_renderer';
 
 import {flushEventLoop} from '../testing/event_loop';
 
+import {MAUI_WEB_ATTRIBUTION_ID} from './attribution';
 import {type GoogleMap, GoogleMapApi, type GoogleMapProps, type MapPinProps} from './google_map';
 import {calculateLatitudeZIndex, PlacePinMarker, type PlacePinMarkerElement} from './place_pin_marker';
 
@@ -141,10 +142,9 @@ describe('GoogleMap Component', () => {
     it('sends only the MAUI web ID by default', async () => {
       const element = await renderMap();
 
-      expect(renderedIds(element, 'gmp-map-3d'))
-          .toBe('gmp_web_maui_v0.1.11_atoui');
+      expect(renderedIds(element, 'gmp-map-3d')).toBe(MAUI_WEB_ATTRIBUTION_ID);
       expect(renderedIds(element, 'gmp-route-3d'))
-          .toBe('gmp_web_maui_v0.1.11_atoui');
+          .toBe(MAUI_WEB_ATTRIBUTION_ID);
       element.remove();
     });
 
@@ -154,9 +154,9 @@ describe('GoogleMap Component', () => {
       });
 
       expect(renderedIds(element, 'gmp-map-3d'))
-          .toBe('gmp_web_maui_v0.1.11_atoui,host_id');
+          .toBe(`${MAUI_WEB_ATTRIBUTION_ID},host_id`);
       expect(renderedIds(element, 'gmp-route-3d'))
-          .toBe('gmp_web_maui_v0.1.11_atoui,host_id');
+          .toBe(`${MAUI_WEB_ATTRIBUTION_ID},host_id`);
       element.remove();
     });
 
@@ -166,7 +166,7 @@ describe('GoogleMap Component', () => {
       });
 
       expect(renderedIds(element, 'gmp-map-3d'))
-          .toBe('gmp_web_maui_v0.1.11_atoui,a,b');
+          .toBe(`${MAUI_WEB_ATTRIBUTION_ID},a,b`);
       element.remove();
     });
 
@@ -182,7 +182,7 @@ describe('GoogleMap Component', () => {
       }, providers);
 
       expect(renderedIds(element, 'gmp-map-3d'))
-          .toBe('gmp_web_maui_v0.1.11_atoui,context_id,element_id');
+          .toBe(`${MAUI_WEB_ATTRIBUTION_ID},context_id,element_id`);
       providers.remove();
     });
 
@@ -194,7 +194,7 @@ describe('GoogleMap Component', () => {
          const element = await renderMap();
 
          expect(renderedIds(element, 'gmp-map-3d'))
-             .toBe('gmp_web_maui_v0.1.11_atoui,legacy_id');
+             .toBe(`${MAUI_WEB_ATTRIBUTION_ID},legacy_id`);
          element.remove();
        });
   });
