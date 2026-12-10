@@ -25,7 +25,7 @@
 import {createContext} from '@lit/context';
 
 /** Sent by every MAUI web component. Bump on release. */
-export const MAUI_WEB_ATTRIBUTION_ID = 'gmp_web_maui_v0.1.11_atoui';
+export const MAUI_WEB_ATTRIBUTION_ID = 'gmp_web_maui_v0.1.13_atoui';
 
 /**
  * Additional attribution IDs provided by an ancestor `<maui-providers>`.

@@ -33,7 +33,7 @@ describe('resolveAttributionIds', () => {
 
   it('returns only the MAUI web ID when no extra IDs are given', () => {
     expect(resolveAttributionIds()).toEqual([MAUI_WEB_ATTRIBUTION_ID]);
-    expect(MAUI_WEB_ATTRIBUTION_ID).toBe('gmp_web_maui_v0.1.11_atoui');
+    expect(MAUI_WEB_ATTRIBUTION_ID).toBe('gmp_web_maui_v0.1.13_atoui');
   });
 
   it('appends extra IDs from each source in order', () => {
