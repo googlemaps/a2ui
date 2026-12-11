@@ -15,7 +15,7 @@
  */
 
 import {A2uiController, A2uiLitElement} from '@a2ui/lit/v0_9';
-import {structuralStyles} from '@a2ui/web_core/v0_8';
+import {structuralStyles} from '@a2ui/web_core';
 import {ComponentApi, DynamicNumberSchema, DynamicStringSchema} from '@a2ui/web_core/v0_9';
 import {ContextConsumer} from '@lit/context';
 import {adoptStyles, css, html, LitElement, nothing, PropertyValues} from 'lit';
@@ -153,13 +153,13 @@ export class GoogleMap extends A2uiLitElement<typeof GoogleMapApi> {
   };
 
   // Force Lit renderer to respect shadowRootOptions.
-  protected override createRenderRoot() {
+  protected override createRenderRoot(): ShadowRoot {
     const renderRoot = this.attachShadow(
-      (this.constructor as typeof LitElement).shadowRootOptions,
+        (this.constructor as typeof LitElement).shadowRootOptions,
     );
     adoptStyles(
-      renderRoot,
-      (this.constructor as typeof LitElement).elementStyles,
+        renderRoot,
+        (this.constructor as typeof LitElement).elementStyles,
     );
     return renderRoot;
   }

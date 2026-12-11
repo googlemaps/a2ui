@@ -187,7 +187,7 @@ describe('IOSA2UIShell', () => {
 
          expect(
              mapEl.map3dElement.getAttribute('internal-usage-attribution-ids'))
-             .toBe('gmp_web_maui_v0.1.11_atoui,gmp_ios_maui_v0.1.11_atoui');
+             .toBe('gmp_web_maui_v0.1.13_atoui,gmp_ios_maui_v0.1.13_atoui');
        });
 
     it('posts onJsReady action to window.webkit.messageHandlers.iOS on connect',
