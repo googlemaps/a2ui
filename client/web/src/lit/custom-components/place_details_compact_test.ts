@@ -15,7 +15,6 @@
 import './place_details_compact';
 import '../a2ui_renderer';
 
-import {MAUI_WEB_ATTRIBUTION_ID} from './attribution';
 import {type PlaceDetailsCompact, PlaceDetailsCompactApi, type PlaceDetailsCompactProps} from './place_details_compact';
 
 describe('PlaceDetailsCompact Component', () => {
@@ -50,19 +49,19 @@ describe('PlaceDetailsCompact Component', () => {
     }
 
     it('sends only the MAUI web ID by default', async () => {
-      expect(await renderedIds()).toBe(MAUI_WEB_ATTRIBUTION_ID);
+      expect(await renderedIds()).toBe('gmp_web_maui_v0.1.11_atoui');
     });
 
     it('appends additionalAttributionIds set as a property', async () => {
       expect(await renderedIds((card) => {
         card.additionalAttributionIds = ['host_id'];
-      })).toBe(`${MAUI_WEB_ATTRIBUTION_ID},host_id`);
+      })).toBe('gmp_web_maui_v0.1.11_atoui,host_id');
     });
 
     it('appends additional-attribution-ids set as an attribute', async () => {
       expect(await renderedIds((card) => {
         card.setAttribute('additional-attribution-ids', 'a,b');
-      })).toBe(`${MAUI_WEB_ATTRIBUTION_ID},a,b`);
+      })).toBe('gmp_web_maui_v0.1.11_atoui,a,b');
     });
 
     it('merges IDs from <maui-providers> before per-element IDs', async () => {
@@ -74,8 +73,7 @@ describe('PlaceDetailsCompact Component', () => {
 
       expect(await renderedIds((card) => {
         card.additionalAttributionIds = ['element_id'];
-      }, providers))
-          .toBe(`${MAUI_WEB_ATTRIBUTION_ID},context_id,element_id`);
+      }, providers)).toBe('gmp_web_maui_v0.1.11_atoui,context_id,element_id');
       providers.remove();
     });
 
@@ -97,7 +95,7 @@ describe('PlaceDetailsCompact Component', () => {
 
       expect(card.renderRoot.querySelector('gmp-place-details-compact')!
                  .getAttribute('internal-usage-attribution-ids'))
-          .toBe(`${MAUI_WEB_ATTRIBUTION_ID},late_id`);
+          .toBe('gmp_web_maui_v0.1.11_atoui,late_id');
       providers.remove();
     });
 
@@ -106,7 +104,7 @@ describe('PlaceDetailsCompact Component', () => {
          windowWithGlobals['A2UI_ATTRIBUTION_ID'] = 'legacy_id';
 
          expect(await renderedIds())
-             .toBe(`${MAUI_WEB_ATTRIBUTION_ID},legacy_id`);
+             .toBe('gmp_web_maui_v0.1.11_atoui,legacy_id');
        });
   });
 
@@ -244,7 +242,40 @@ describe('PlaceDetailsCompact Component', () => {
          expect(computed.boxShadow)
              .toBe('rgba(0, 0, 0, 0.04) 0px 0px 20px 0px');
        });
+
+    it('constrains card width to max-width 500px to prevent wide-screen stretching',
+       async () => {
+         const card = createCard({});
+         await card.updateComplete;
+         const detailsCompact =
+             card.renderRoot.querySelector('gmp-place-details-compact')!;
+
+         const computed = getComputedStyle(detailsCompact);
+
+         expect(computed.maxWidth).toBe('500px');
+         expect(computed.boxSizing).toBe('border-box');
+         expect(getComputedStyle(card).minWidth).toBe('0px');
+       });
   });
+
+  it('renders gmp-place-address inside gmp-place-content-config', async () => {
+    const card = createCard({});
+    await card.updateComplete;
+
+    const addressEl = card.renderRoot.querySelector(
+        'gmp-place-content-config > gmp-place-address');
+    expect(addressEl).not.toBeNull();
+  });
+
+  it('renders gmp-place-open-now-status inside gmp-place-content-config',
+     async () => {
+       const card = createCard({});
+       await card.updateComplete;
+
+       const openNowEl = card.renderRoot.querySelector(
+           'gmp-place-content-config > gmp-place-open-now-status');
+       expect(openNowEl).not.toBeNull();
+     });
 });
 
 /** `true` only if A and B have exactly the same keys. */
