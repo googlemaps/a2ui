@@ -533,6 +533,7 @@ class MAUIAgentWithTemplates(MAUIAgent):
           ),
           "response_mime_type": "application/json",
           "response_schema": classification_schema,
+          "temperature": 0.0,
       }
       if self.config.router_thinking_budget > 0:
         router_config["thinking_config"] = types.ThinkingConfig(

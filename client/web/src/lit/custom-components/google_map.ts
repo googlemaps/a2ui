@@ -15,10 +15,10 @@
  */
 
 import {A2uiController, A2uiLitElement} from '@a2ui/lit/v0_9';
-import {structuralStyles} from '@a2ui/web_core/v0_8';
+import {structuralStyles} from '@a2ui/web_core';
 import {ComponentApi, DynamicNumberSchema, DynamicStringSchema} from '@a2ui/web_core/v0_9';
 import {ContextConsumer} from '@lit/context';
-import {adoptStyles, css, html, LitElement, nothing, PropertyValues} from 'lit';
+import {css, html, LitElement, nothing, PropertyValues} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
 import {styleMap} from 'lit/directives/style-map.js';
 import {z} from 'zod';
@@ -151,18 +151,6 @@ export class GoogleMap extends A2uiLitElement<typeof GoogleMapApi> {
     ...LitElement.shadowRootOptions,
     mode: 'closed',
   };
-
-  // Force Lit renderer to respect shadowRootOptions.
-  protected override createRenderRoot() {
-    const renderRoot = this.attachShadow(
-      (this.constructor as typeof LitElement).shadowRootOptions,
-    );
-    adoptStyles(
-      renderRoot,
-      (this.constructor as typeof LitElement).elementStyles,
-    );
-    return renderRoot;
-  }
 
   /**
    * Maps JS API usage attribution IDs to send in addition to MAUI's own ID,
