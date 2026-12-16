@@ -203,7 +203,7 @@ describe('AndroidA2UIShell', () => {
 
          expect(
              mapEl.map3dElement.getAttribute('internal-usage-attribution-ids'))
-             .toBe('gmp_web_maui_v0.1.11_atoui,gmp_android_maui_v0.1.11_atoui');
+             .toBe('gmp_web_maui_v0.1.13_atoui,gmp_android_maui_v0.1.13_atoui');
        });
 
     it('invokes window.Android.onJsReady when connected to the DOM',
