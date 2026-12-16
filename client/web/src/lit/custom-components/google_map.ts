@@ -153,13 +153,13 @@ export class GoogleMap extends A2uiLitElement<typeof GoogleMapApi> {
   };
 
   // Force Lit renderer to respect shadowRootOptions.
-  protected override createRenderRoot() {
+  protected override createRenderRoot(): ShadowRoot {
     const renderRoot = this.attachShadow(
-      (this.constructor as typeof LitElement).shadowRootOptions,
+        (this.constructor as typeof LitElement).shadowRootOptions,
     );
     adoptStyles(
-      renderRoot,
-      (this.constructor as typeof LitElement).elementStyles,
+        renderRoot,
+        (this.constructor as typeof LitElement).elementStyles,
     );
     return renderRoot;
   }
