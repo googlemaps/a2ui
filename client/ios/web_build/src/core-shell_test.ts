@@ -378,7 +378,7 @@ describe('A2UICoreShell', () => {
 
          const gmpMap3d = mapEl.renderRoot.querySelector('gmp-map-3d')!;
          expect(gmpMap3d.getAttribute('internal-usage-attribution-ids'))
-             .toBe('gmp_web_maui_v0.1.11_atoui,test_platform_attribution_id');
+             .toBe('gmp_web_maui_v0.1.13_atoui,test_platform_attribution_id');
          expect((window as unknown as
                  Record<string, unknown>)['A2UI_ATTRIBUTION_ID'])
              .toBeUndefined();
