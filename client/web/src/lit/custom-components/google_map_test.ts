@@ -12,14 +12,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import './google_map';
 import '../a2ui_renderer';
+import './google_map';
 
 import {flushEventLoop} from '../testing/event_loop';
 
-import {MAUI_WEB_ATTRIBUTION_ID} from './attribution';
-import {type GoogleMap, GoogleMapApi, type GoogleMapProps, type MapPinProps} from './google_map';
-import {calculateLatitudeZIndex, PlacePinMarker, type PlacePinMarkerElement} from './place_pin_marker';
+import {type GoogleMap, GoogleMapApi, type GoogleMapProps, type MapPinProps,} from './google_map';
+import {calculateLatitudeZIndex, PlacePinMarker, type PlacePinMarkerElement,} from './place_pin_marker';
 
 interface GoogleMapInternals {
   _controller: {
@@ -29,8 +28,9 @@ interface GoogleMapInternals {
       anchorMarker?: {lat?: number; lng?: number; label?: string};
       travelMode?: string | null;
       routes?: Array<{
-        origin: {lat: number; lng: number; label: string};
-        destination: {lat: number; lng: number; label: string};
+        origin: {lat: number; lng: number; label: string; placeId?: string};
+        destination:
+            {lat: number; lng: number; label: string; placeId?: string;};
       }>;
     };
   };
@@ -46,14 +46,16 @@ interface GoogleMapInternals {
  * appended. The caller removes the element.
  */
 async function renderMapWithProps(
-    props: GoogleMapInternals['_controller']['props']): Promise<GoogleMap> {
+    props: GoogleMapInternals['_controller']['props'],
+    container: HTMLElement = document.body,
+    ): Promise<GoogleMap> {
   const element = document.createElement('a2ui-googlemap') as GoogleMap;
   const internals = element as unknown as GoogleMapInternals;
   internals._controller = {
-    props: {center: {lat: 47.61, lng: -122.34}, ...props}
+    props: {center: {lat: 47.61, lng: -122.34}, ...props},
   };
   internals.prevCenter = {lat: 47.61, lng: -122.34};
-  document.body.appendChild(element);
+  container.appendChild(element);
   // Routes render `gmp-map-3d` only after the (mocked) routes library
   // resolves, so flush once more before updating markers.
   await element.updateComplete;
@@ -66,7 +68,8 @@ async function renderMapWithProps(
 /** The map's `gmp-marker`s in DOM order: later entries draw in front. */
 function readRenderedMarkers(element: GoogleMap) {
   return Array.from(
-      element.map3dElement.querySelectorAll('gmp-marker'), (el) => {
+      element.map3dElement.querySelectorAll('gmp-marker'),
+      (el) => {
         const marker = el as PlacePinMarkerElement;
         return {
           // Place pins render a `template.custom-marker`; the anchor does not.
@@ -74,7 +77,8 @@ function readRenderedMarkers(element: GoogleMap) {
           lat: marker.position?.lat,
           zIndex: Number(marker.zIndex),
         };
-      });
+      },
+  );
 }
 
 describe('GoogleMap Component', () => {
@@ -90,10 +94,11 @@ describe('GoogleMap Component', () => {
     windowWithGlobals['google'] = {
       maps: {
         CollisionBehavior: {
-          OPTIONAL_AND_HIDES_LOWER_PRIORITY: 'OPTIONAL_AND_HIDES_LOWER_PRIORITY'
+          OPTIONAL_AND_HIDES_LOWER_PRIORITY:
+              'OPTIONAL_AND_HIDES_LOWER_PRIORITY',
         },
-        maps3d: {AltitudeMode: {RELATIVE_TO_GROUND: 1}}
-      }
+        maps3d: {AltitudeMode: {RELATIVE_TO_GROUND: 1}},
+      },
     };
   });
 
@@ -106,17 +111,20 @@ describe('GoogleMap Component', () => {
   describe('attribution IDs', () => {
     async function renderMap(
         configure: (element: GoogleMap) => void = () => {},
-        parent: HTMLElement = document.body): Promise<GoogleMap> {
+        parent: HTMLElement = document.body,
+        ): Promise<GoogleMap> {
       const element = document.createElement('a2ui-googlemap') as GoogleMap;
       const internals = element as unknown as GoogleMapInternals;
       internals._controller = {
         props: {
           markers: [],
           center: {lat: 0, lng: 0},
-          routes: [{
-            origin: {lat: 1, lng: 1, label: 'Origin'},
-            destination: {lat: 2, lng: 2, label: 'Destination'},
-          }],
+          routes: [
+            {
+              origin: {lat: 1, lng: 1, label: 'Origin'},
+              destination: {lat: 2, lng: 2, label: 'Destination'},
+            },
+          ],
         },
       };
       internals.prevCenter = {lat: 0, lng: 0};
@@ -142,9 +150,14 @@ describe('GoogleMap Component', () => {
     it('sends only the MAUI web ID by default', async () => {
       const element = await renderMap();
 
-      expect(renderedIds(element, 'gmp-map-3d')).toBe(MAUI_WEB_ATTRIBUTION_ID);
+      expect(renderedIds(element, 'gmp-map-3d'))
+          .toBe(
+              'gmp_web_maui_v0.1.13_atoui',
+          );
       expect(renderedIds(element, 'gmp-route-3d'))
-          .toBe(MAUI_WEB_ATTRIBUTION_ID);
+          .toBe(
+              'gmp_web_maui_v0.1.13_atoui',
+          );
       element.remove();
     });
 
@@ -154,9 +167,13 @@ describe('GoogleMap Component', () => {
       });
 
       expect(renderedIds(element, 'gmp-map-3d'))
-          .toBe(`${MAUI_WEB_ATTRIBUTION_ID},host_id`);
+          .toBe(
+              'gmp_web_maui_v0.1.13_atoui,host_id',
+          );
       expect(renderedIds(element, 'gmp-route-3d'))
-          .toBe(`${MAUI_WEB_ATTRIBUTION_ID},host_id`);
+          .toBe(
+              'gmp_web_maui_v0.1.13_atoui,host_id',
+          );
       element.remove();
     });
 
@@ -166,13 +183,16 @@ describe('GoogleMap Component', () => {
       });
 
       expect(renderedIds(element, 'gmp-map-3d'))
-          .toBe(`${MAUI_WEB_ATTRIBUTION_ID},a,b`);
+          .toBe(
+              'gmp_web_maui_v0.1.13_atoui,a,b',
+          );
       element.remove();
     });
 
     it('merges IDs from <maui-providers> before per-element IDs', async () => {
-      const providers =
-          document.createElement('maui-providers') as HTMLElement &
+      const providers = document.createElement(
+                            'maui-providers',
+                            ) as HTMLElement &
           {additionalAttributionIds: readonly string[]};
       providers.additionalAttributionIds = ['context_id'];
       document.body.appendChild(providers);
@@ -182,7 +202,9 @@ describe('GoogleMap Component', () => {
       }, providers);
 
       expect(renderedIds(element, 'gmp-map-3d'))
-          .toBe(`${MAUI_WEB_ATTRIBUTION_ID},context_id,element_id`);
+          .toBe(
+              'gmp_web_maui_v0.1.13_atoui,context_id,element_id',
+          );
       providers.remove();
     });
 
@@ -194,7 +216,9 @@ describe('GoogleMap Component', () => {
          const element = await renderMap();
 
          expect(renderedIds(element, 'gmp-map-3d'))
-             .toBe(`${MAUI_WEB_ATTRIBUTION_ID},legacy_id`);
+             .toBe(
+                 'gmp_web_maui_v0.1.13_atoui,legacy_id',
+             );
          element.remove();
        });
   });
@@ -207,11 +231,13 @@ describe('GoogleMap Component', () => {
       props: {
         center: {lat: 0, lng: 0},
         travelMode: 'driving',
-        routes: [{
-          origin: {lat: 1, lng: 1, label: 'Origin'},
-          destination: {lat: 2, lng: 2, label: 'Destination'},
-        }]
-      }
+        routes: [
+          {
+            origin: {lat: 1, lng: 1, label: 'Origin'},
+            destination: {lat: 2, lng: 2, label: 'Destination'},
+          },
+        ],
+      },
     };
     internals.prevCenter = {lat: 0, lng: 0};
     document.body.appendChild(element);
@@ -308,11 +334,13 @@ describe('GoogleMap Component', () => {
     internals._controller = {
       props: {
         center: {lat: 0, lng: 0},
-        routes: [{
-          origin: {lat: 1, lng: 1, label: 'Origin'},
-          destination: {lat: 2, lng: 2, label: 'Destination'},
-        }]
-      }
+        routes: [
+          {
+            origin: {lat: 1, lng: 1, label: 'Origin'},
+            destination: {lat: 2, lng: 2, label: 'Destination'},
+          },
+        ],
+      },
     };
     internals.prevCenter = {lat: 0, lng: 0};
     document.body.appendChild(element);
@@ -342,11 +370,13 @@ describe('GoogleMap Component', () => {
       props: {
         center: {lat: 0, lng: 0},
         travelMode: null,
-        routes: [{
-          origin: {lat: 1, lng: 1, label: 'Origin'},
-          destination: {lat: 2, lng: 2, label: 'Destination'},
-        }]
-      }
+        routes: [
+          {
+            origin: {lat: 1, lng: 1, label: 'Origin'},
+            destination: {lat: 2, lng: 2, label: 'Destination'},
+          },
+        ],
+      },
     };
     internals.prevCenter = {lat: 0, lng: 0};
     document.body.appendChild(element);
@@ -376,11 +406,13 @@ describe('GoogleMap Component', () => {
       props: {
         center: {lat: 0, lng: 0},
         travelMode: '',
-        routes: [{
-          origin: {lat: 1, lng: 1, label: 'Origin'},
-          destination: {lat: 2, lng: 2, label: 'Destination'},
-        }]
-      }
+        routes: [
+          {
+            origin: {lat: 1, lng: 1, label: 'Origin'},
+            destination: {lat: 2, lng: 2, label: 'Destination'},
+          },
+        ],
+      },
     };
     internals.prevCenter = {lat: 0, lng: 0};
     document.body.appendChild(element);
@@ -409,31 +441,43 @@ describe('GoogleMap Component', () => {
            markerEl.querySelector('template') as HTMLTemplateElement;
        expect(template).not.toBeNull();
        const iconDiv =
-           (template.content?.querySelector('.custom-marker-content-icon') ||
+           (template.content?.querySelector(
+                '.custom-marker-content-icon',
+                ) ||
             template.querySelector('.custom-marker-content-icon')) as
            HTMLElement;
        expect(iconDiv).not.toBeNull();
        expect(iconDiv.style.getPropertyValue('--maui-place-pin-color'))
-           .toBe('#78909C');
+           .toBe(
+               '#78909C',
+           );
        expect(iconDiv.style.getPropertyValue('--maui-place-pin-color-dark'))
-           .toBe('#8DA6B2');
+           .toBe(
+               '#8DA6B2',
+           );
      });
 
   it('uses lookup color when icon matches a known POI category', () => {
     const markerEl = new PlacePinMarker({
                        label: 'Shop',
-                       placePrimaryType: 'retail'
+                       placePrimaryType: 'retail',
                      }).getElement();
     const template = markerEl.querySelector('template') as HTMLTemplateElement;
     expect(template).not.toBeNull();
     const iconDiv =
-        (template.content?.querySelector('.custom-marker-content-icon') ||
+        (template.content?.querySelector(
+             '.custom-marker-content-icon',
+             ) ||
          template.querySelector('.custom-marker-content-icon')) as HTMLElement;
     expect(iconDiv).not.toBeNull();
     expect(iconDiv.style.getPropertyValue('--maui-place-pin-color'))
-        .toBe('#0597FF');
+        .toBe(
+            '#0597FF',
+        );
     expect(iconDiv.style.getPropertyValue('--maui-place-pin-color-dark'))
-        .toBe('#68AFF0');
+        .toBe(
+            '#68AFF0',
+        );
   });
 
   it('correctly parses and renders SVG icon content without sanitization error',
@@ -446,7 +490,9 @@ describe('GoogleMap Component', () => {
            markerEl.querySelector('template') as HTMLTemplateElement;
        expect(template).not.toBeNull();
        const iconDiv =
-           (template.content?.querySelector('.custom-marker-content-icon') ||
+           (template.content?.querySelector(
+                '.custom-marker-content-icon',
+                ) ||
             template.querySelector('.custom-marker-content-icon')) as
            HTMLElement;
        expect(iconDiv).not.toBeNull();
@@ -466,11 +512,11 @@ describe('GoogleMap Component', () => {
           label: 'South',
         }).getElement();
     const northZ = Number(
-        (northMarker as any).zIndex ?? northMarker.getAttribute('z-index') ??
-        0);
+        (northMarker as any).zIndex ?? northMarker.getAttribute('z-index') ?? 0,
+    );
     const southZ = Number(
-        (southMarker as any).zIndex ?? southMarker.getAttribute('z-index') ??
-        0);
+        (southMarker as any).zIndex ?? southMarker.getAttribute('z-index') ?? 0,
+    );
     expect(southZ).toBeGreaterThan(northZ);
   });
 
@@ -570,8 +616,9 @@ describe('GoogleMap Component', () => {
        await element.updateComplete;
        await internals.updateMarkers();
 
-       const gmpMarker =
-           element.map3dElement.querySelector('gmp-marker') as unknown as {
+       const gmpMarker = element.map3dElement.querySelector(
+                             'gmp-marker',
+                             ) as unknown as {
          position?: {lat: number; lng: number};
        }
        |null;
@@ -586,14 +633,14 @@ describe('GoogleMap Component', () => {
        const element = await renderMapWithProps({
          markers: [
            {lat: 47.62, lng: -122.34, label: 'North'},
-           {lat: 47.60, lng: -122.34, label: 'South'},
+           {lat: 47.6, lng: -122.34, label: 'South'},
          ],
          anchorMarker: {lat: 47.61, lng: -122.34, label: 'Anchor'},
        });
 
        const rendered = readRenderedMarkers(element);
        expect(rendered.map((m) => m.isAnchor)).toEqual([false, true, false]);
-       expect(rendered.map((m) => m.lat)).toEqual([47.62, 47.61, 47.60]);
+       expect(rendered.map((m) => m.lat)).toEqual([47.62, 47.61, 47.6]);
        expect(rendered[1].zIndex).toBe(calculateLatitudeZIndex(47.61));
        expect(rendered[0].zIndex).toBeLessThan(rendered[1].zIndex);
        expect(rendered[1].zIndex).toBeLessThan(rendered[2].zIndex);
@@ -605,7 +652,7 @@ describe('GoogleMap Component', () => {
      async () => {
        const element = await renderMapWithProps({
          markers: [
-           {lat: 47.60, lng: -122.34, label: 'Pin A'},
+           {lat: 47.6, lng: -122.34, label: 'Pin A'},
            {lat: 47.59, lng: -122.34, label: 'Pin B'},
          ],
          anchorMarker: {lat: 47.65, lng: -122.34},
@@ -613,7 +660,7 @@ describe('GoogleMap Component', () => {
 
        const rendered = readRenderedMarkers(element);
        expect(rendered.map((m) => m.isAnchor)).toEqual([true, false, false]);
-       expect(rendered.map((m) => m.lat)).toEqual([47.65, 47.60, 47.59]);
+       expect(rendered.map((m) => m.lat)).toEqual([47.65, 47.6, 47.59]);
        expect(rendered[0].zIndex).toBe(calculateLatitudeZIndex(47.65));
        expect(rendered[0].zIndex).toBeLessThan(rendered[1].zIndex);
 
@@ -623,7 +670,7 @@ describe('GoogleMap Component', () => {
   it('draws the anchor behind a pin at the same latitude', async () => {
     const element = await renderMapWithProps({
       markers: [{lat: 47.61, lng: -122.34, label: 'Pin'}],
-      anchorMarker: {lat: 47.61, lng: -122.30, label: 'Anchor'},
+      anchorMarker: {lat: 47.61, lng: -122.3, label: 'Anchor'},
     });
 
     const rendered = readRenderedMarkers(element);
@@ -658,11 +705,13 @@ describe('GoogleMap Component', () => {
   it('does not render the anchor marker when routes are present', async () => {
     const element = await renderMapWithProps({
       markers: [{lat: 47.61, lng: -122.34, label: 'Pin'}],
-      anchorMarker: {lat: 47.60, lng: -122.34, label: 'Anchor'},
-      routes: [{
-        origin: {lat: 1, lng: 1, label: 'Origin'},
-        destination: {lat: 2, lng: 2, label: 'Destination'},
-      }],
+      anchorMarker: {lat: 47.6, lng: -122.34, label: 'Anchor'},
+      routes: [
+        {
+          origin: {lat: 1, lng: 1, label: 'Origin'},
+          destination: {lat: 2, lng: 2, label: 'Destination'},
+        },
+      ],
     });
 
     expect(element.map3dElement).not.toBeNull();
@@ -750,10 +799,12 @@ describe('GoogleMap Component', () => {
        internals._controller = {
          props: {
            center: {lat: 0, lng: 0},
-           routes: [{
-             origin: {lat: 1, lng: 1, label: 'Origin'},
-             destination: {lat: 2, lng: 2, label: 'Destination'},
-           }],
+           routes: [
+             {
+               origin: {lat: 1, lng: 1, label: 'Origin'},
+               destination: {lat: 2, lng: 2, label: 'Destination'},
+             },
+           ],
          },
        };
        internals.prevCenter = {lat: 0, lng: 0};
@@ -774,8 +825,9 @@ describe('GoogleMap Component', () => {
        expect(callOrder).toEqual(['maps3d', 'routes']);
        expect(element.renderRoot.querySelector('gmp-map-3d')).toBeNull();
 
-       const fakeRoutesLib = {Route: class {}} as unknown as
-           google.maps.RoutesLibrary;
+       const fakeRoutesLib = {
+         Route: class {},
+       } as unknown as google.maps.RoutesLibrary;
        resolveRoutes(fakeRoutesLib);
        await flushEventLoop();
        await element.updateComplete;
@@ -810,10 +862,12 @@ describe('GoogleMap Component', () => {
        internals._controller = {
          props: {
            center: {lat: 0, lng: 0},
-           routes: [{
-             origin: {lat: 1, lng: 1, label: 'Origin'},
-             destination: {lat: 2, lng: 2, label: 'Destination'},
-           }],
+           routes: [
+             {
+               origin: {lat: 1, lng: 1, label: 'Origin'},
+               destination: {lat: 2, lng: 2, label: 'Destination'},
+             },
+           ],
          },
        };
        internals.prevCenter = {lat: 0, lng: 0};
@@ -827,7 +881,9 @@ describe('GoogleMap Component', () => {
        expect(await routesLibPromise).toBeNull();
        expect(consoleErrorSpy)
            .toHaveBeenCalledWith(
-               'Failed to load Google Maps Routes library:', routesError);
+               'Failed to load Google Maps Routes library:',
+               routesError,
+           );
        expect(element.renderRoot.querySelector('gmp-map-3d')).toBeNull();
 
        document.body.removeChild(element);
@@ -849,11 +905,10 @@ describe('GoogleMap Component', () => {
     await element.updateComplete;
     await flushEventLoop();
 
-    const updateMarkersSpy =
-        spyOn(
-            element as unknown as {updateMarkers: () => Promise<void>},
-            'updateMarkers')
-            .and.callThrough();
+    const updateMarkersSpy = spyOn(
+        element as unknown as {updateMarkers: () => Promise<void>},
+        'updateMarkers',
+        ).and.callThrough();
     // New markers array; routes are unchanged (still undefined).
     internals._controller.props.markers = [];
     element.requestUpdate();
@@ -863,10 +918,312 @@ describe('GoogleMap Component', () => {
 
     document.body.removeChild(element);
   });
+
+  describe('route placeId endpoints and error fallback markers', () => {
+    let container: HTMLDivElement;
+
+    beforeEach(() => {
+      container = document.createElement('div');
+      document.body.appendChild(container);
+    });
+
+    afterEach(() => {
+      container.remove();
+    });
+
+    it('appends autofitting origin and destination pins on gmp-error',
+       async () => {
+         const element = await renderMapWithProps(
+             {
+               travelMode: 'transit',
+               routes: [
+                 {
+                   origin: {
+                     lat: 41.2753,
+                     lng: 28.7519,
+                     label: 'Istanbul Airport',
+                   },
+                   destination: {
+                     lat: 41.0106,
+                     lng: 28.968,
+                     label: 'Grand Bazaar',
+                   },
+                 },
+               ],
+             },
+             container,
+         );
+
+         expect(readRenderedMarkers(element)).toEqual([]);
+
+         const routeEl = element.renderRoot.querySelector('gmp-route-3d')!;
+         expect(routeEl).not.toBeNull();
+         routeEl.dispatchEvent(new Event('gmp-error'));
+         await flushEventLoop();
+
+         const markerEls = Array.from(
+             element.map3dElement.querySelectorAll('gmp-marker'),
+             (el) => el as PlacePinMarkerElement,
+         );
+         expect(markerEls.length).toBe(2);
+         expect(markerEls.map((m) => m.label)).toEqual([
+           'Istanbul Airport',
+           'Grand Bazaar',
+         ]);
+         expect(markerEls.every((m) => m.autofitsCamera === true)).toBeTrue();
+       });
+
+    it('deduplicates shared waypoints across failed routes and existing markers',
+       async () => {
+         const element = await renderMapWithProps(
+             {
+               markers: [{lat: 47.62, lng: -122.34, label: 'Start'}],
+               routes: [
+                 {
+                   origin: {lat: 47.62, lng: -122.34, label: 'Start'},
+                   destination: {lat: 47.61, lng: -122.33, label: 'Middle'},
+                 },
+                 {
+                   origin: {lat: 47.61, lng: -122.33, label: 'Middle'},
+                   destination: {lat: 47.6, lng: -122.32, label: 'End'},
+                 },
+               ],
+             },
+             container,
+         );
+
+         const routeEls = element.renderRoot.querySelectorAll('gmp-route-3d');
+         expect(routeEls.length).toBe(2);
+         routeEls[0].dispatchEvent(new Event('gmp-error'));
+         routeEls[1].dispatchEvent(new Event('gmp-error'));
+         await flushEventLoop();
+
+         const markerEls = Array.from(
+             element.map3dElement.querySelectorAll('gmp-marker'),
+             (el) => el as PlacePinMarkerElement,
+         );
+         expect(markerEls.map((m) => m.label)).toEqual([
+           'Start', 'Middle', 'End'
+         ]);
+       });
+
+    it('adds fallback pins only for the failed route on partial failure',
+       async () => {
+         const element = await renderMapWithProps(
+             {
+               routes: [
+                 {
+                   origin: {lat: 47.62, lng: -122.34, label: 'A'},
+                   destination: {lat: 47.61, lng: -122.33, label: 'B'},
+                 },
+                 {
+                   origin: {lat: 47.59, lng: -122.31, label: 'C'},
+                   destination: {lat: 47.58, lng: -122.3, label: 'D'},
+                 },
+               ],
+             },
+             container,
+         );
+
+         const routeEls = element.renderRoot.querySelectorAll('gmp-route-3d');
+         routeEls[0].dispatchEvent(new Event('gmp-error'));
+         await flushEventLoop();
+
+         const markerEls = Array.from(
+             element.map3dElement.querySelectorAll('gmp-marker'),
+             (el) => el as PlacePinMarkerElement,
+         );
+         expect(markerEls.map((m) => m.label)).toEqual(['A', 'B']);
+       });
+
+    it('prefers places/<placeId> over lat,lng on gmp-route-3d endpoints when placeId is provided',
+       async () => {
+         const element = await renderMapWithProps(
+             {
+               travelMode: 'transit',
+               routes: [
+                 {
+                   origin: {
+                     lat: 41.276148,
+                     lng: 28.728735,
+                     label: 'Istanbul Airport',
+                     placeId: 'ChIJqZW8Cvb_n0ARBuUkyCzgDDg',
+                   },
+                   destination: {
+                     lat: 41.0106,
+                     lng: 28.968,
+                     label: 'Grand Bazaar',
+                     placeId: 'places/ChIJ-dest123',
+                   },
+                 },
+               ],
+             },
+             container,
+         );
+
+         const routeEl = element.renderRoot.querySelector('gmp-route-3d')!;
+         expect(routeEl).not.toBeNull();
+         expect(routeEl.getAttribute('origin'))
+             .toBe(
+                 'places/ChIJqZW8Cvb_n0ARBuUkyCzgDDg',
+             );
+         expect(routeEl.getAttribute('destination'))
+             .toBe('places/ChIJ-dest123');
+       });
+
+    it('falls back to lat,lng on gmp-route-3d endpoints when placeId is omitted or blank',
+       async () => {
+         const element = await renderMapWithProps(
+             {
+               routes: [
+                 {
+                   origin: {
+                     lat: 41.276148,
+                     lng: 28.728735,
+                     label: 'Istanbul Airport',
+                     placeId: '   ',
+                   },
+                   destination: {
+                     lat: 41.0106,
+                     lng: 28.968,
+                     label: 'Grand Bazaar',
+                   },
+                 },
+               ],
+             },
+             container,
+         );
+
+         const routeEl = element.renderRoot.querySelector('gmp-route-3d')!;
+         expect(routeEl.getAttribute('origin')).toBe('41.276148,28.728735');
+         expect(routeEl.getAttribute('destination')).toBe('41.0106,28.968');
+       });
+
+    it('clears failed route fallback pins when routes prop changes',
+       async () => {
+         const element = await renderMapWithProps(
+             {
+               routes: [
+                 {
+                   origin: {
+                     lat: 41.2753,
+                     lng: 28.7519,
+                     label: 'Istanbul Airport',
+                   },
+                   destination: {
+                     lat: 41.0106,
+                     lng: 28.968,
+                     label: 'Grand Bazaar',
+                   },
+                 },
+               ],
+             },
+             container,
+         );
+
+         const routeEl = element.renderRoot.querySelector('gmp-route-3d')!;
+         routeEl.dispatchEvent(new Event('gmp-error'));
+         await flushEventLoop();
+         expect(element.map3dElement.querySelectorAll('gmp-marker').length)
+             .toBe(2);
+
+         const internals = element as unknown as GoogleMapInternals;
+         internals._controller.props.routes = [
+           {
+             origin: {lat: 47.4502, lng: -122.3088, label: 'SeaTac'},
+             destination: {lat: 47.6205, lng: -122.3493, label: 'Space Needle'},
+           },
+         ];
+         element.requestUpdate();
+         await element.updateComplete;
+         await flushEventLoop();
+
+         expect(element.map3dElement.querySelectorAll('gmp-marker').length)
+             .toBe(0);
+       });
+
+    it('preserves failed route fallback pins when routes array is reallocated with unchanged endpoints',
+       async () => {
+         const element = await renderMapWithProps(
+             {
+               travelMode: 'transit',
+               routes: [
+                 {
+                   origin: {
+                     lat: 41.2753,
+                     lng: 28.7519,
+                     label: 'Istanbul Airport',
+                   },
+                   destination: {
+                     lat: 41.0106,
+                     lng: 28.968,
+                     label: 'Grand Bazaar',
+                   },
+                 },
+               ],
+             },
+             container,
+         );
+
+         const routeEl = element.renderRoot.querySelector('gmp-route-3d')!;
+         routeEl.dispatchEvent(new Event('gmp-error'));
+         await flushEventLoop();
+         expect(element.map3dElement.querySelectorAll('gmp-marker').length)
+             .toBe(2);
+
+         const internals = element as unknown as GoogleMapInternals;
+         internals._controller.props.routes = [
+           {
+             origin: {lat: 41.2753, lng: 28.7519, label: 'Istanbul Airport'},
+             destination: {lat: 41.0106, lng: 28.968, label: 'Grand Bazaar'},
+           },
+         ];
+         element.requestUpdate();
+         await element.updateComplete;
+         await flushEventLoop();
+
+         expect(element.map3dElement.querySelectorAll('gmp-marker').length)
+             .toBe(2);
+       });
+
+    it('clears failed route fallback pins when a previously failed route later loads',
+       async () => {
+         const element = await renderMapWithProps(
+             {
+               travelMode: 'transit',
+               routes: [
+                 {
+                   origin: {
+                     lat: 41.2753,
+                     lng: 28.7519,
+                     label: 'Istanbul Airport',
+                   },
+                   destination: {
+                     lat: 41.0106,
+                     lng: 28.968,
+                     label: 'Grand Bazaar',
+                   },
+                 },
+               ],
+             },
+             container,
+         );
+
+         const routeEl = element.renderRoot.querySelector('gmp-route-3d')!;
+         routeEl.dispatchEvent(new Event('gmp-error'));
+         await flushEventLoop();
+         expect(element.map3dElement.querySelectorAll('gmp-marker').length)
+             .toBe(2);
+
+         routeEl.dispatchEvent(new Event('gmp-load'));
+         await flushEventLoop();
+         expect(element.map3dElement.querySelectorAll('gmp-marker').length)
+             .toBe(0);
+       });
+  });
 });
 
 /** `true` only if A and B have exactly the same keys. */
-type SameKeys<A, B> =
-    [Exclude<keyof A, keyof B>| Exclude<keyof B, keyof A>] extends [never] ?
-    true :
-    false;
+type SameKeys<A, B> = [
+  Exclude<keyof A, keyof B>| Exclude<keyof B, keyof A>,
+] extends [never] ? true : false;

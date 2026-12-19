@@ -14,9 +14,7 @@
  limitations under the License.
  */
 
-import {basicCatalog, Context} from '@a2ui/lit/v0_9';
-import {renderMarkdown} from '@a2ui/markdown-it';
-import * as Types from '@a2ui/web_core/types/types';
+import {Context} from '@a2ui/lit/v0_9';
 import * as v0_9 from '@a2ui/web_core/v0_9';
 import {ContextProvider} from '@lit/context';
 import {html, LitElement} from 'lit';
@@ -25,22 +23,29 @@ import {property} from 'lit/decorators.js';
 import {mapsAgenticUICatalog} from './catalog';
 import {attributionIdsContext, attributionIdsConverter} from './custom-components/attribution';
 import {addContentTokens} from './custom-components/maps_api_loader';
+import {getDefaultMarkdownRenderer} from './default_markdown_renderer';
 
 export class MAUIProviders extends LitElement {
   private attributionIdsValue: readonly string[] = [];
-
-  private markdownProvider = new ContextProvider(this, {
-    context: Context.markdown,
-    initialValue: async (
-        markdown: string,
-        options?: Types.MarkdownRendererOptions,
-        ) => renderMarkdown(markdown, options),
-  });
 
   private attributionIdsProvider = new ContextProvider(this, {
     context: attributionIdsContext,
     initialValue: this.attributionIdsValue,
   });
+
+  constructor() {
+    super();
+    const defaultMarkdownRenderer = getDefaultMarkdownRenderer();
+    if (defaultMarkdownRenderer) {
+      // Only provide Context.markdown when a default renderer is registered,
+      // so hosts supplying an ancestor context or global renderer are not
+      // shadowed by an undefined value.
+      this.addController(new ContextProvider(this, {
+        context: Context.markdown,
+        initialValue: defaultMarkdownRenderer,
+      }));
+    }
+  }
 
   /**
    * Maps JS API usage attribution IDs that every MAUI component inside this

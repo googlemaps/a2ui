@@ -33,12 +33,12 @@ class A2UIAttributionIdTests {
     val htmlContent = InputStreamReader(inputStream).readText()
 
     assertTrue(
-      "Expected the generated attribution ID to contain the Web identifier 'gmp_web_maui_v0.1.11_atoui'",
-      htmlContent.contains("gmp_web_maui_v0.1.11_atoui"),
+      "Expected the generated attribution ID to contain the Web identifier 'gmp_web_maui_v0.1.13_atoui'",
+      htmlContent.contains("gmp_web_maui_v0.1.13_atoui"),
     )
     assertTrue(
-      "Expected the generated attribution ID to contain the Android identifier 'gmp_android_maui_v0.1.11_atoui'",
-      htmlContent.contains("gmp_android_maui_v0.1.11_atoui"),
+      "Expected the generated attribution ID to contain the Android identifier 'gmp_android_maui_v0.1.13_atoui'",
+      htmlContent.contains("gmp_android_maui_v0.1.13_atoui"),
     )
   }
 }
