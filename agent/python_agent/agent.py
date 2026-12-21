@@ -538,13 +538,20 @@ class MAUIAgent:
               s_id = extract_surface_id(part.root.data)
               if s_id:
                 session_surface_id = s_id
-                logger.info("[WORKAROUND] Sniffed surfaceId '%s' from streamed part", session_surface_id)
+                logger.info(
+                    "[WORKAROUND] Sniffed surfaceId '%s' from streamed part",
+                    session_surface_id,
+                )
             yield {
                 "is_task_complete": False,
                 "parts": [part],
             }
         except Exception as e:
-          logger.warning("--- MAUIAgent.stream: Error during stream parsing (will fall through to retry loop): %s ---", e)
+          logger.warning(
+              "--- MAUIAgent.stream: Error during stream parsing (will fall"
+              " through to retry loop): %s ---",
+              e,
+          )
       else:
         async for token in token_stream():
           yield {

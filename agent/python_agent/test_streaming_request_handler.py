@@ -18,28 +18,31 @@ from unittest import mock
 
 import streaming_request_handler
 
+
 class QueueBridgeTest(unittest.IsolatedAsyncioTestCase):
-    async def test_enqueue_event(self):
-        queue = asyncio.Queue()
-        bridge = streaming_request_handler.QueueBridge(queue)
 
-        # Test normal put
-        mock_event = mock.MagicMock()
-        await bridge.enqueue_event(mock_event)
-        self.assertEqual(await queue.get(), mock_event)
+  async def test_enqueue_event(self):
+    queue = asyncio.Queue()
+    bridge = streaming_request_handler.QueueBridge(queue)
 
-    async def test_close_queue(self):
-        queue = asyncio.Queue()
-        bridge = streaming_request_handler.QueueBridge(queue)
+    # Test normal put
+    mock_event = mock.MagicMock()
+    await bridge.enqueue_event(mock_event)
+    self.assertEqual(await queue.get(), mock_event)
 
-        # Test close behavior
-        await bridge.close()
-        self.assertTrue(bridge.is_closed())
-        self.assertIsNone(await queue.get())
+  async def test_close_queue(self):
+    queue = asyncio.Queue()
+    bridge = streaming_request_handler.QueueBridge(queue)
 
-        # Test putting after close raises error
-        with self.assertRaises(RuntimeError):
-            await bridge.enqueue_event(mock.MagicMock())
+    # Test close behavior
+    await bridge.close()
+    self.assertTrue(bridge.is_closed())
+    self.assertIsNone(await queue.get())
+
+    # Test putting after close raises error
+    with self.assertRaises(RuntimeError):
+      await bridge.enqueue_event(mock.MagicMock())
+
 
 if __name__ == '__main__':
   unittest.main()

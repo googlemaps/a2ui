@@ -17,6 +17,8 @@
 import unittest
 from unittest import mock
 
+from google.genai import types
+
 import router
 import template_registry
 
@@ -91,6 +93,21 @@ class VertexIntentClassifierTest(unittest.IsolatedAsyncioTestCase):
     self.assertIsNotNone(config.thinking_config)
     self.assertEqual(config.thinking_config.thinking_budget, 1024)
 
+  async def test_classify_temperature_is_zero(self):
+    response = types.GenerateContentResponse(
+        parsed=self.registry.router_classification(intent="TEXT_ONLY")
+    )
+
+    self.mock_client.aio.models.generate_content = mock.AsyncMock(
+        return_value=response
+    )
+
+    await self.classifier.classify("Hello")
+
+    call_kwargs = self.mock_client.aio.models.generate_content.call_args[1]
+    config = call_kwargs["config"]
+    self.assertEqual(config.temperature, 0.0)
+
   async def test_classify_empty_response_raises(self):
     mock_response = mock.MagicMock()
     mock_response.parsed = None
@@ -106,4 +123,3 @@ class VertexIntentClassifierTest(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
   unittest.main()
-
