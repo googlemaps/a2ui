@@ -30,8 +30,8 @@ public enum A2AParserError: Error, Equatable {
   case serverError(code: Int?, message: String)
 }
 
-/// Utility parser to process server JSON responses.
-/// Declared as a case-less enum to prevent instantiation.
+/// Utility parser to process server JSON responses. Declared as a case-less enum to prevent
+/// instantiation.
 public enum A2AResponseParser {
   private static let a2uiJsonMimeType = "application/json+a2ui"
   private static let a2uiV1MimeType = "application/a2ui+json"
@@ -50,14 +50,16 @@ public enum A2AResponseParser {
   /// `message/send` call, or the payload of one `message/stream` SSE `data:` line), or a bare A2A
   /// `Message`, `Task`, or `TaskStatusUpdateEvent` object. A JSON-RPC `result` wrapper is unwrapped
   /// automatically, and for `task` and `status-update` objects the agent reply in `status.message`
-  /// is parsed. Streaming events that carry no message parts, such as an initial `task` snapshot
-  /// or a final `status-update`, produce an empty list.
+  /// is parsed. Streaming events that carry no message parts, such as an initial `task` snapshot or
+  /// a final `status-update`, produce an empty list.
   ///
-  /// The parser checks multiple possible JSON paths (`parts`, `content.parts`, `status.message.parts`)
-  /// to support varying response structures from different server backends (e.g. standalone JSON-RPC vs. ADK Web Server).
+  /// The parser checks multiple possible JSON paths (`parts`, `content.parts`,
+  /// `status.message.parts`) to support varying response structures from different server backends
+  /// (e.g. standalone JSON-RPC vs. ADK Web Server).
   ///
-  /// Note: Any extracted A2UI JSON payloads (mime type `application/json+a2ui`) will always be batched
-  /// and returned as an array (`[Any]`) inside `ParsedA2AEvent.data`, providing a consistent format.
+  /// Note: Any extracted A2UI JSON payloads (mime type `application/json+a2ui`) will always be
+  /// batched and returned as an array (`[Any]`) inside `ParsedA2AEvent.data`, providing a
+  /// consistent format.
   ///
   /// - Parameter rawJSON: The raw JSON text received from the server.
   /// - Returns: An array of `ParsedA2AEvent` objects extracted from the payload.

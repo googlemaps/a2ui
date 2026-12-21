@@ -51,8 +51,8 @@ final class A2UIServicesTests: XCTestCase {
     XCTAssertEqual(content.baseURL, Bundle.module.resourceURL)
   }
 
-  /// Tests that the resolved HTML template is cached when the API key does not change,
-  /// and invalidated/recalculated when a new key is provided.
+  /// Tests that the resolved HTML template is cached when the API key does not change, and
+  /// invalidated/recalculated when a new key is provided.
   func testGetLocalHTMLContent_CachesResultWhenKeyUnchanged() throws {
     A2UIServices.provideApiKey("KeyAlpha")
     let first = try XCTUnwrap(A2UIServices.getLocalHTMLContent())
@@ -65,7 +65,8 @@ final class A2UIServicesTests: XCTestCase {
     XCTAssertFalse(third.html.contains("KeyAlpha"))
   }
 
-  /// Tests that an API key containing special characters is injected verbatim without breaking HTML template resolution.
+  /// Tests that an API key containing special characters is injected verbatim without breaking HTML
+  /// template resolution.
   func testProvideApiKey_SpecialCharacters_InjectsVerbatim() throws {
     A2UIServices.provideApiKey("AIzaSyTest-Key_123$!@#")
     let content = try XCTUnwrap(A2UIServices.getLocalHTMLContent())
