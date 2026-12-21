@@ -37,9 +37,9 @@ public enum ParsedA2AEvent {
   /// A conversational text block.
   case text(String)
 
-  /// A structured data payload to be fed into A2UIView.
-  /// When `metadata?.mimeType` is `"application/json+a2ui"`, the payload is guaranteed
-  /// to be an Array containing one or more A2UI JSON components (e.g., `[[String: Any]]`),
-  /// ensuring a consistent structure for downstream UI rendering.
+  /// A structured data payload to be fed into A2UIView. When `metadata?.mimeType` is
+  /// `"application/json+a2ui"`, the payload is guaranteed to be an Array containing one or more
+  /// A2UI JSON components (e.g., `[[String: Any]]`), ensuring a consistent structure for downstream
+  /// UI rendering.
   case data(Any, metadata: ParsedA2AEventMetadata? = nil)
 }

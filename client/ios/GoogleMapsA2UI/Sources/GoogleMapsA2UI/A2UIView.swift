@@ -17,9 +17,8 @@
 import SwiftUI
 import WebKit
 
-/// Main entry point for rendering GoogleMapsA2UI message parts.
-/// Renders the parsed A2UI event using a WKWebView wrapper.
-/// The WKWebView is used to securely execute the `a2ui-shell` web component,
+/// Main entry point for rendering GoogleMapsA2UI message parts. Renders the parsed A2UI event using
+/// a WKWebView wrapper. The WKWebView is used to securely execute the `a2ui-shell` web component,
 /// which interprets the declarative JSON payload and renders interactive maps and UI elements.
 public struct A2UIView: View {
   private let part: ParsedA2AEvent
@@ -31,7 +30,8 @@ public struct A2UIView: View {
   /// - Parameters:
   ///   - part: The parsed A2A event containing the declarative UI payload.
   ///   - id: A unique identifier for this view or web component instance.
-  ///   - onUserAction: Callback invoked when the user interacts with the UI (e.g., clicks a button).
+  ///   - onUserAction: Callback invoked when the user interacts with the UI (e.g., clicks a
+  ///     button).
   ///   - onRenderComplete: Optional callback invoked when rendering is complete.
   public init(
     part: ParsedA2AEvent,
@@ -60,8 +60,8 @@ public struct A2UIView: View {
   }
 }
 
-/// An internal wrapper View that manages the dynamic height state of the WKWebView
-/// and applies standard styling like shadows and rounded corners to the message container.
+/// An internal wrapper View that manages the dynamic height state of the WKWebView and applies
+/// standard styling like shadows and rounded corners to the message container.
 struct A2UIMessageInnerWrapper: View {
   let webViewID: String
   let payload: Any
@@ -87,8 +87,8 @@ struct A2UIMessageInnerWrapper: View {
   }
 }
 
-/// Internal UIViewRepresentable view to construct and manage the lifecycle of the WKWebView.
-/// This acts as the bridge between SwiftUI and the underlying UIKit/WebKit components.
+/// Internal UIViewRepresentable view to construct and manage the lifecycle of the WKWebView. This
+/// acts as the bridge between SwiftUI and the underlying UIKit/WebKit components.
 struct A2UIMessageRepresentableView: UIViewRepresentable {
   let webViewID: String
   let payload: Any
@@ -104,7 +104,8 @@ struct A2UIMessageRepresentableView: UIViewRepresentable {
     configureWebView(coordinator: context.coordinator)
   }
 
-  /// Configures the WKWebView instance with user scripts, bridge message handlers, and local HTML assets.
+  /// Configures the WKWebView instance with user scripts, bridge message handlers, and local HTML
+  /// assets.
   /// - Parameter coordinator: The coordinator handling navigation and message callbacks.
   /// - Returns: A configured WKWebView instance.
   func configureWebView(coordinator: Coordinator) -> WKWebView {
@@ -112,14 +113,16 @@ struct A2UIMessageRepresentableView: UIViewRepresentable {
     let contentController = WKUserContentController()
 
     // Expose iOS bridge to JS (window.webkit.messageHandlers.iOS)
-    // This allows the web component to communicate user interactions (like "get_directions") back to Swift.
+    // This allows the web component to communicate user interactions (like "get_directions") back
+    // to Swift.
     contentController.add(coordinator, name: "iOS")
 
     // Allows the JS ResizeObserver to notify Swift when the content height changes
     contentController.add(coordinator, name: "heightObserver")
 
     // Inject a script to intercept console.log and console.error output from the WKWebView.
-    // This forwards JS logs to the native bridge, making it much easier to debug the web component in Xcode.
+    // This forwards JS logs to the native bridge, making it much easier to debug the web component
+    // in Xcode.
     let consoleScriptSource = """
       const origLog = console.log;
       console.log = function() {
@@ -160,7 +163,8 @@ struct A2UIMessageRepresentableView: UIViewRepresentable {
     webView.scrollView.isScrollEnabled = false  // Prevent double scrolling inside the chat list
 
     // Fix for the gray background sometimes seen at the boundaries of WKWebViews.
-    // Setting the view and its scroll view to clear ensures our SwiftUI styling (shadows/corners) looks correct.
+    // Setting the view and its scroll view to clear ensures our SwiftUI styling (shadows/corners)
+    // looks correct.
     webView.isOpaque = false
     webView.backgroundColor = .clear
     webView.scrollView.backgroundColor = .clear
@@ -178,8 +182,8 @@ struct A2UIMessageRepresentableView: UIViewRepresentable {
     return webView
   }
 
-  /// Updates the WKWebView when SwiftUI state changes.
-  /// Injects the latest payload if the JavaScript context is ready.
+  /// Updates the WKWebView when SwiftUI state changes. Injects the latest payload if the JavaScript
+  /// context is ready.
   /// - Parameters:
   ///   - uiView: The WKWebView instance to update.
   ///   - context: The SwiftUI context.
@@ -221,7 +225,8 @@ struct A2UIMessageRepresentableView: UIViewRepresentable {
     /// Intercepts navigation actions to handle external links.
     /// - Parameters:
     ///   - webView: The web view invoking the delegate method.
-    ///   - navigationAction: Descriptive information about the action triggering the navigation request.
+    ///   - navigationAction: Descriptive information about the action triggering the navigation
+    ///     request.
     ///   - decisionHandler: The closure to call to allow or cancel the navigation.
     func webView(
       _ webView: WKWebView,

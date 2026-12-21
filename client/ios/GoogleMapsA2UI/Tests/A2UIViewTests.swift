@@ -22,8 +22,8 @@ import XCTest
 
 /// Unit tests for `A2UIView` and its internal coordinator.
 ///
-/// Verifies JSON payload serialization, JavaScript injection deduplication,
-/// and SwiftUI view hierarchy configuration for data vs text events.
+/// Verifies JSON payload serialization, JavaScript injection deduplication, and SwiftUI view
+/// hierarchy configuration for data vs text events.
 @MainActor
 final class A2UIViewTests: XCTestCase {
 
@@ -77,7 +77,8 @@ final class A2UIViewTests: XCTestCase {
     XCTAssertEqual(coordinator.lastInjectedPayload, firstInjected)
   }
 
-  /// Tests that initializing `A2UIView` with an A2UI Data event produces a non-empty SwiftUI View body.
+  /// Tests that initializing `A2UIView` with an A2UI Data event produces a non-empty SwiftUI View
+  /// body.
   func testA2UIView_BodyStructure_WithDataEvent() {
     let event = ParsedA2AEvent.data(
       [["createSurface": ["surfaceId": "test"]]],
@@ -109,7 +110,8 @@ final class A2UIViewTests: XCTestCase {
     XCTAssertTrue(bodyDesc.contains("EmptyView"))
   }
 
-  /// Tests that receiving an onGetDirections action via the iOS bridge triggers onUserAction callback.
+  /// Tests that receiving an onGetDirections action via the iOS bridge triggers onUserAction
+  /// callback.
   func testCoordinator_UserContentController_OnGetDirections() {
     var receivedAction: String?
     var height: CGFloat = 100
@@ -131,7 +133,8 @@ final class A2UIViewTests: XCTestCase {
     XCTAssertEqual(receivedAction, "{\"placeId\": \"123\"}")
   }
 
-  /// Tests that heightObserver updates the dynamic height and fires onRenderComplete when delta > 5.
+  /// Tests that heightObserver updates the dynamic height and fires onRenderComplete when delta >
+  /// 5.
   func testCoordinator_UserContentController_HeightObserver_UpdatesHeight() {
     var height: CGFloat = 100
     var renderCompletedId: String?
@@ -387,7 +390,8 @@ final class A2UIViewTests: XCTestCase {
     XCTAssertNil(createdView)
   }
 
-  /// Tests that mounting A2UIView in a UIHostingController triggers makeCoordinator and makeUIView without crashing.
+  /// Tests that mounting A2UIView in a UIHostingController triggers makeCoordinator and makeUIView
+  /// without crashing.
   func testA2UIView_UIHostingController_MountsViewHierarchyAndInitializesWebView() {
     let event = ParsedA2AEvent.data(
       [["createSurface": ["surfaceId": "mount-test"]]],
@@ -410,7 +414,8 @@ final class A2UIViewTests: XCTestCase {
     XCTAssertNotNil(hostingController.view)
   }
 
-  /// Tests that mounting A2UIView with a Text event renders an EmptyView inside a UIHostingController.
+  /// Tests that mounting A2UIView with a Text event renders an EmptyView inside a
+  /// UIHostingController.
   func testA2UIView_UIHostingController_WithTextEvent_MountsEmptyView() {
     let event = ParsedA2AEvent.text("mount text test")
     let view = A2UIView(
@@ -445,7 +450,8 @@ final class A2UIViewTests: XCTestCase {
     XCTAssertFalse(coordinator.isJSReady)
   }
 
-  /// Tests that configureWebView properly sets up WKWebView properties, delegates, and configuration.
+  /// Tests that configureWebView properly sets up WKWebView properties, delegates, and
+  /// configuration.
   func testA2UIMessageRepresentableView_ConfigureWebView_InitializesConfigurationAndDelegates() {
     var height: CGFloat = 100
     let view = A2UIMessageRepresentableView(
@@ -489,7 +495,8 @@ final class A2UIViewTests: XCTestCase {
     XCTAssertNotNil(coordinator.lastInjectedPayload)
   }
 
-  /// Tests that the coordinator caches and deduplicates subsequent identical content token injections.
+  /// Tests that the coordinator caches and deduplicates subsequent identical content token
+  /// injections.
   func testCoordinator_InjectContentTokens_DeduplicatesIdenticalTokens() throws {
     var height: CGFloat = 100
     let parent = A2UIMessageRepresentableView(

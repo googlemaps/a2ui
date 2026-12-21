@@ -119,7 +119,8 @@ final class A2AResponseParserTests: XCTestCase {
     XCTAssertTrue(events.isEmpty)
   }
 
-  /// Tests that multiple text parts within the `content.parts` path are parsed into separate text events.
+  /// Tests that multiple text parts within the `content.parts` path are parsed into separate text
+  /// events.
   func testParse_multipleTextParts() throws {
     let payload: [String: Any] = [
       "content": [
@@ -139,7 +140,8 @@ final class A2AResponseParserTests: XCTestCase {
       ])
   }
 
-  /// Tests that an A2UI JSON payload embedded inside a text part using `<a2ui-json>` tags is extracted.
+  /// Tests that an A2UI JSON payload embedded inside a text part using `<a2ui-json>` tags is
+  /// extracted.
   func testParse_embeddedA2UIJSON() throws {
     let textWithJSON =
       "Here is the Seattle map <a2ui-json>{\"createSurface\": {\"surfaceId\": \"sushi-seattle\"}}</a2ui-json> Hope you like it!"
@@ -158,7 +160,8 @@ final class A2AResponseParserTests: XCTestCase {
     XCTAssertEqual(events[2].textValue, "Hope you like it!")
   }
 
-  /// Tests that an A2UI JSON array embedded inside a text part is parsed into a flat array of components.
+  /// Tests that an A2UI JSON array embedded inside a text part is parsed into a flat array of
+  /// components.
   func testParse_embeddedA2UIJSONArray_flattensToSingleArray() throws {
     let textWithJSONArray =
       "Here is the map: <a2ui-json>[{\"createSurface\": {\"surfaceId\": \"sushi-seattle\"}}, {\"updateComponents\": {\"surfaceId\": \"sushi-seattle\"}}]</a2ui-json> Done."
@@ -179,7 +182,8 @@ final class A2AResponseParserTests: XCTestCase {
     XCTAssertEqual(events[2].textValue, "Done.")
   }
 
-  /// Tests that malformed JSON inside an embedded '<a2ui-json>' tag falls back gracefully to plain text.
+  /// Tests that malformed JSON inside an embedded '<a2ui-json>' tag falls back gracefully to plain
+  /// text.
   func testParse_malformedEmbeddedA2UITag_fallsBackToPlainText() throws {
     let textWithMalformedJSON = "Intro text <a2ui-json>{not_valid_json</a2ui-json> outro text"
     let payload: [String: Any] = [
@@ -238,7 +242,8 @@ final class A2AResponseParserTests: XCTestCase {
     XCTAssertEqual(a2uiArray.count, 1)
   }
 
-  /// Tests that a data part with the standard `application/a2ui+json` mime type is parsed and batched into an array.
+  /// Tests that a data part with the standard `application/a2ui+json` mime type is parsed and
+  /// batched into an array.
   func testParse_dataPartWithStandardA2UIMimeType() throws {
     let payload: [String: Any] = [
       "parts": [
@@ -264,7 +269,8 @@ final class A2AResponseParserTests: XCTestCase {
     XCTAssertEqual(a2uiArray.count, 1)
   }
 
-  /// Tests that a data part is inferred as A2UI if it contains recognized keys, even without a mime type.
+  /// Tests that a data part is inferred as A2UI if it contains recognized keys, even without a mime
+  /// type.
   func testParse_dataPartWithImplicitA2UIKey() throws {
     let payload: [String: Any] = [
       "parts": [
@@ -287,7 +293,8 @@ final class A2AResponseParserTests: XCTestCase {
     XCTAssertEqual(a2uiArray.count, 1)
   }
 
-  /// Tests that the parser can successfully locate and extract parts from the `status.message.parts` JSON path.
+  /// Tests that the parser can successfully locate and extract parts from the
+  /// `status.message.parts` JSON path.
   func testParse_statusMessagePartsPath() throws {
     let payload: [String: Any] = [
       "status": [
@@ -304,7 +311,8 @@ final class A2AResponseParserTests: XCTestCase {
     XCTAssertEqual(events.first?.textValue, "Seattle is home to a world-class sushi scene")
   }
 
-  /// Tests that consecutive data parts identified as A2UI payloads are batched together into a single data event.
+  /// Tests that consecutive data parts identified as A2UI payloads are batched together into a
+  /// single data event.
   func testParse_consecutiveA2UIPayloadsAreBatched() throws {
     let payload: [String: Any] = [
       "parts": [
@@ -371,7 +379,8 @@ final class A2AResponseParserTests: XCTestCase {
     XCTAssertEqual(events[2].dataArray?.count, 1)
   }
 
-  /// Tests that multiple `<a2ui-json>` tags within a single text part are all extracted sequentially.
+  /// Tests that multiple `<a2ui-json>` tags within a single text part are all extracted
+  /// sequentially.
   func testParse_multipleEmbeddedA2UITags() throws {
     let textWithMultipleTags =
       "First map: <a2ui-json>{\"createSurface\": {\"surfaceId\": \"sushi\"}}</a2ui-json> Then: <a2ui-json>{\"updateComponents\": {\"surfaceId\": \"sushi\"}}</a2ui-json> Done."
@@ -397,8 +406,8 @@ final class A2AResponseParserTests: XCTestCase {
     XCTAssertEqual(events[4].textValue, "Done.")
   }
 
-  /// Tests that when the parts array is present but empty or contains unknown types,
-  /// the parser returns an empty list safely without throwing an exception.
+  /// Tests that when the parts array is present but empty or contains unknown types, the parser
+  /// returns an empty list safely without throwing an exception.
   func testParse_emptyOrUnknownParts_returnsEmptyList() throws {
     let emptyPartsPayload: [String: Any] = ["parts": []]
     let emptyEvents = try A2AResponseParser.parse(jsonString(emptyPartsPayload))
@@ -411,7 +420,8 @@ final class A2AResponseParserTests: XCTestCase {
     XCTAssertEqual(unknownEvents.count, 0)
   }
 
-  /// Tests that `maps_tools_content_tokens` in `metadata` (including fallback token lists) are extracted.
+  /// Tests that `maps_tools_content_tokens` in `metadata` (including fallback token lists) are
+  /// extracted.
   func testParse_dataPartsWithContentTokens_extractsMetadataContentTokens() throws {
     let payload: [String: Any] = [
       "parts": [

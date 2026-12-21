@@ -17,10 +17,10 @@
 import Foundation
 import OSLog
 
-/// Global services and configuration for the A2UI SDK.
-/// Declared as a case-less enum to prevent instantiation.
-/// It primarily holds the Google Maps API Key required to render the maps inside the WKWebView,
-/// and caches the resolved HTML template to avoid redundant disk reads and string replacements.
+/// Global services and configuration for the A2UI SDK. Declared as a case-less enum to prevent
+/// instantiation. It primarily holds the Google Maps API Key required to render the maps inside the
+/// WKWebView, and caches the resolved HTML template to avoid redundant disk reads and string
+/// replacements.
 public enum A2UIServices {
   private static let logger = Logger(subsystem: "com.google.maps.a2ui", category: "Configuration")
   private static var apiKey: String?
@@ -38,8 +38,8 @@ public enum A2UIServices {
     self.apiKey = apiKey
   }
 
-  /// Reads the local HTML template from the bundle and injects the Maps API key.
-  /// The result is cached internally, so it avoids redundant file system reads.
+  /// Reads the local HTML template from the bundle and injects the Maps API key. The result is
+  /// cached internally, so it avoids redundant file system reads.
   ///
   /// Note: This method is not thread-safe and should only be called from the main thread.
   ///
