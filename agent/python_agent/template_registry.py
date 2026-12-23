@@ -64,6 +64,7 @@ class TemplateManifest(pydantic.BaseModel):
   few_shot_examples: list[FewShotExample] = pydantic.Field(default_factory=list)
   tool_description: str = ""
   empty_fallback_text: str = ""
+  max_results: int | None = pydantic.Field(default=None, ge=1)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -153,6 +154,7 @@ class TemplateBundle:
   tool_description: str = ""
   empty_fallback_text: str = ""
   skill_instructions: str = ""
+  max_results: int | None = None
 
   def __post_init__(self) -> None:
     if not _VALID_BUNDLE_NAME_RE.match(self.name):
@@ -161,6 +163,17 @@ class TemplateBundle:
           f" matching {_VALID_BUNDLE_NAME_RE.pattern} so derived tool names"
           " are valid identifiers."
       )
+    if self.max_results is not None and self.max_results < 1:
+      raise ValueError(
+          f"Invalid max_results for bundle '{self.name}': must be >= 1, got"
+          f" {self.max_results}."
+      )
+
+  def effective_max_results(self, max_list_size: int) -> int:
+    """Returns the smaller of max_list_size and this bundle's max_results."""
+    if self.max_results is not None:
+      return min(max_list_size, self.max_results)
+    return max_list_size
 
   @property
   def render_tool_name(self) -> str:
@@ -312,6 +325,7 @@ class TemplateRegistry:
         tool_description=manifest.tool_description,
         empty_fallback_text=manifest.empty_fallback_text,
         skill_instructions=_read_skill_instructions(bundle_dir),
+        max_results=manifest.max_results,
     )
     self.register_bundle(bundle)
 

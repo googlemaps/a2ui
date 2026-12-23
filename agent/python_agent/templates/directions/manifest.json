@@ -1,6 +1,7 @@
 {
   "intent": "DIRECTIONS",
   "surface_prefix": "directions-surface",
+  "max_results": 5,
   "archetype": "Standard navigation, route directions, route conditions, walking/driving/transit times, or navigation instructions between an origin and destination. This includes multi-stop routes and routes with specified waypoints.",
   "empty_fallback_text": "Could not calculate travel directions.",
   "tool_description": "Renders an interactive Google Maps directions and routing UI component populated with route segments, travel mode, and a summary response.",
