@@ -89,9 +89,9 @@
   },
   "dependencies": {
     "@a2a-js/sdk": "^0.3.8",
-    "@a2ui/lit": "^0.17.0",
-    "@a2ui/markdown-it": "^0.2.5",
-    "@a2ui/web_core": "^0.17.0",
+    "@a2ui/lit": "0.17.1",
+    "@a2ui/markdown-it": "0.2.6",
+    "@a2ui/web_core": "0.18.0",
     "@googlemaps/js-api-loader": "^2.0.0",
     "@lit-labs/signals": "^0.3.0",
     "@lit/context": "^1.1.4",
