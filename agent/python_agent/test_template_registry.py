@@ -627,5 +627,38 @@ class ZipImportedPackageTest(unittest.TestCase):
         self.assertEqual(bundle.intent, unzipped.bundles[name].intent)
 
 
+class TemplateBundleMaxResultsTest(unittest.TestCase):
+  """Tests per-template max_results manifest parsing and clamping."""
+
+  def test_builtin_bundles_declare_expected_max_results(self):
+    registry = template_registry.TemplateRegistry()
+    self.assertEqual(registry.get_bundle("local_search").max_results, 5)
+    self.assertEqual(registry.get_bundle("nearby_places_depth").max_results, 4)
+    self.assertEqual(registry.get_bundle("directions").max_results, 5)
+    self.assertIsNone(registry.get_bundle("place_answer_factual").max_results)
+
+  def test_effective_max_results_clamps_to_bundle_limit(self):
+    registry = template_registry.TemplateRegistry()
+    local_search = registry.get_bundle("local_search")
+    nearby = registry.get_bundle("nearby_places_depth")
+    factual = registry.get_bundle("place_answer_factual")
+
+    self.assertEqual(local_search.effective_max_results(10), 5)
+    self.assertEqual(local_search.effective_max_results(3), 3)
+    self.assertEqual(nearby.effective_max_results(10), 4)
+    self.assertEqual(nearby.effective_max_results(2), 2)
+    self.assertEqual(factual.effective_max_results(10), 10)
+
+  def test_bundle_and_manifest_reject_non_positive_max_results(self):
+    for bad_value in (0, -1):
+      with self.subTest(max_results=bad_value):
+        with self.assertRaisesRegex(ValueError, "max_results"):
+          dataclasses.replace(_make_bundle(), max_results=bad_value)
+        with self.assertRaises(pydantic.ValidationError):
+          template_registry.TemplateManifest.model_validate(
+              {"max_results": bad_value}
+          )
+
+
 if __name__ == "__main__":
   unittest.main()
