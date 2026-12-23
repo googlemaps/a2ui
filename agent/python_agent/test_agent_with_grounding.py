@@ -588,6 +588,46 @@ class MAUIAgentWithGroundingTest(unittest.IsolatedAsyncioTestCase):
     self.assertIn("enable_search_grounding=True", log_output)
     self.assertIn("web_search_queries=['coffee near me']", log_output)
 
+  async def test_handle_template_intent_clamps_max_places_to_bundle_limit(self):
+    """Tests that GwGM clamps max_places to the bundle limit."""
+    cfg = AgentConfig(max_list_size=10)
+    agent = MAUIAgentWithGrounding(base_url=self.base_url, template_config=cfg)
+    mock_extractor = mock.MagicMock()
+    mock_params = mock.MagicMock()
+    mock_params.model_dump.return_value = {
+        "heading": "Coffee",
+        "places": [{
+            "placeId": "ChIJ1",
+            "name": "Cafe 1",
+            "lat": 47.6,
+            "lng": -122.3,
+            "description": "Cozy espresso bar.",
+        }],
+    }
+    mock_extractor.extract = mock.AsyncMock(return_value=mock_params)
+    agent._vertex_extractor = mock_extractor  # pylint: disable=protected-access
+
+    with mock.patch.object(
+        agent_with_grounding.merger,
+        "merge_template",
+        autospec=True,
+        return_value=[{"text": "ok"}],
+    ) as mock_merge:
+      chunks = [
+          chunk
+          # pylint: disable-next=protected-access
+          async for chunk in agent._handle_template_intent(
+              "NEARBY_PLACES_DEPTH", "cozy cafes"
+          )
+      ]
+
+    self.assertEqual(len(chunks), 1)
+    self.assertEqual(mock_extractor.extract.call_args.kwargs["max_places"], 4)
+    self.assertEqual(mock_merge.call_args.kwargs["max_list_size"], 4)
+    self.assertEqual(
+        mock_merge.call_args.kwargs["bundle"].name, "nearby_places_depth"
+    )
+
 
 if __name__ == "__main__":
   unittest.main()

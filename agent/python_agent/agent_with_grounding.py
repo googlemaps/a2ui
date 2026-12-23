@@ -287,18 +287,22 @@ class MAUIAgentWithGrounding(MAUIAgent):
         intent,
         schema_cls.__name__,
     )
+    effective_limit = bundle.effective_max_results(
+        self.template_config.max_list_size
+    )
     vertex_extractor = self._get_vertex_extractor()
     extracted_template_params = await vertex_extractor.extract(
         query,
         schema_cls,
-        max_places=self.template_config.max_list_size,
+        max_places=effective_limit,
         skill_instructions=bundle.skill_instructions,
     )
 
     merged_actions = merger.merge_template(
         template_name,
         extracted_template_params.model_dump(exclude_none=True),
-        max_list_size=self.template_config.max_list_size,
+        max_list_size=effective_limit,
+        bundle=bundle,
     )
     a2ui_parts = [create_a2ui_part(action) for action in merged_actions]
     yield {

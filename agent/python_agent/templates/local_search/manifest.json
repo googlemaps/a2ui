@@ -1,6 +1,7 @@
 {
   "intent": "LOCAL_SEARCH",
   "surface_prefix": "local-search-surface",
+  "max_results": 5,
   "archetype": "Search for categories of interest, places, businesses, or points of interest within a specific geographic proximity, or display one or more specific named places, buildings, landmarks, or addresses on a map.",
   "empty_fallback_text": "No places matching your query could be found.",
   "tool_description": "Renders an interactive Google Maps local search UI component populated with places, map markers, and a summary response.",
