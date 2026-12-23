@@ -1545,6 +1545,28 @@ class TestAgentOrchestration(unittest.IsolatedAsyncioTestCase):
               expected_tokens,
           )
 
+  @mock.patch.object(agent_with_templates, "LiteLlm", autospec=True)
+  async def test_classify_intent_temperature_is_zero(self, mock_lite_llm_class):
+    """Verifies temperature=0.0 is passed to GenerateContentConfig."""
+    self._setup_mock_llm(mock_lite_llm_class)
+
+    self.mock_router.generate_content_async.return_value = (
+        self._mock_llm_stream('{"intent": "TEXT_ONLY"}')
+    )
+
+    config = AgentConfig(
+        router_model="gemini/router-model",
+        template_model="gemini/template-model",
+    )
+    maui_agent = MAUIAgentWithTemplates(
+        base_url="http://test-url", config=config
+    )
+    await maui_agent._classify_intent("hello")  # pylint: disable=protected-access
+
+    self.assertTrue(self.mock_router.generate_content_async.called)
+    req = self.mock_router.generate_content_async.call_args[0][0]
+    self.assertEqual(req.config.temperature, 0.0)
+
 
 if __name__ == "__main__":
   unittest.main()

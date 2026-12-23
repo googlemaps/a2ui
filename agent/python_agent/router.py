@@ -71,6 +71,7 @@ class VertexIntentClassifier(IntentClassifier):
         "system_instruction": self.registry.compile_router_instruction(),
         "response_mime_type": "application/json",
         "response_schema": classification_schema,
+        "temperature": 0.0,
     }
     if self.thinking_budget > 0:
       config_kwargs["thinking_config"] = types.ThinkingConfig(

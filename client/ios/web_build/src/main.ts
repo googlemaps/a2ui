@@ -22,7 +22,7 @@ import {A2UICoreShell} from './core-shell';
  * Maps JS API usage attribution ID identifying the iOS SDK. MAUI components
  * send it in addition to their own web ID. Bump on release.
  */
-export const MAUI_IOS_ATTRIBUTION_ID = 'gmp_ios_maui_v0.1.11_atoui';
+export const MAUI_IOS_ATTRIBUTION_ID = 'gmp_ios_maui_v0.1.13_atoui';
 
 const PLACE_CARD_THUMBNAIL_MIN_WIDTH = 350;
 

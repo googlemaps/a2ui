@@ -25,12 +25,12 @@ final class A2UIAttributionIdTests: XCTestCase {
     let htmlString = localContent.html
 
     XCTAssertTrue(
-      htmlString.contains("gmp_web_maui_v0.1.11_atoui"),
-      "Expected the generated attribution ID to contain the Web identifier 'gmp_web_maui_v0.1.11_atoui'"
+      htmlString.contains("gmp_web_maui_v0.1.13_atoui"),
+      "Expected the generated attribution ID to contain the Web identifier 'gmp_web_maui_v0.1.13_atoui'"
     )
     XCTAssertTrue(
-      htmlString.contains("gmp_ios_maui_v0.1.11_atoui"),
-      "Expected the generated attribution ID to contain the iOS identifier 'gmp_ios_maui_v0.1.11_atoui'"
+      htmlString.contains("gmp_ios_maui_v0.1.13_atoui"),
+      "Expected the generated attribution ID to contain the iOS identifier 'gmp_ios_maui_v0.1.13_atoui'"
     )
   }
 }
