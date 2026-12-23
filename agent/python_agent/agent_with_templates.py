@@ -193,8 +193,9 @@ class MAUIAgentWithTemplates(MAUIAgent):
         " `textQuery`, then pivot on the resolved coordinates as the center of"
         " a `locationBias` circle (setting `radiusMeters` to the converted"
         " explicit distance, `1000` for implicit walking distance, or omitting"
-        " `radiusMeters` when unconstrained). Issue independent"
-        " `search_places` calls in parallel.\n"
+        " `radiusMeters` when unconstrained). Pass"
+        " `include_extended_details=true` to retrieve richer place details."
+        " Issue independent `search_places` calls in parallel.\n"
         "- **Route Computation (`compute_routes`)**: Issue `compute_routes`"
         " calls concurrently for all route segment pairs. For `origin` and"
         " `destination`, specify **exactly one** identifier (`placeId`,"
@@ -533,6 +534,7 @@ class MAUIAgentWithTemplates(MAUIAgent):
           ),
           "response_mime_type": "application/json",
           "response_schema": classification_schema,
+          "temperature": 0.0,
       }
       if self.config.router_thinking_budget > 0:
         router_config["thinking_config"] = types.ThinkingConfig(
