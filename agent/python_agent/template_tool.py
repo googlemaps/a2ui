@@ -109,7 +109,11 @@ class BaseTemplateTool(BaseTool):
     self.catalog = catalog
     self._parser: DirectJsonParser | None = None
     self._parser_catalog: CatalogApi | None = None
-    self.max_list_size = max_list_size
+    self.max_list_size = (
+        bundle.effective_max_results(max_list_size)
+        if bundle is not None
+        else max_list_size
+    )
     self.catalog_id = catalog_id
     self.on_rendered = on_rendered
     self.surface_id_prefix = (
@@ -249,6 +253,12 @@ class BaseTemplateTool(BaseTool):
       short_id = uuid.uuid4().hex[:8]
       validated_data["surface_id"] = f"{self.surface_id_prefix}-{short_id}"
 
+    # Cap top-level lists to self.max_list_size so on_rendered and session state
+    # see the same items as merge_template.
+    for key, value in validated_data.items():
+      if isinstance(value, list):
+        validated_data[key] = value[: self.max_list_size]
+
     # 3. Merge template
     try:
       merged_actions = merge_template(
@@ -340,7 +350,12 @@ class BaseTemplateTool(BaseTool):
         "surface_id": validated_data["surface_id"],
         "template": self.template_name,
         "latency_ms": round(elapsed_ms, 2),
-        "message": f"Successfully rendered {self.template_name} UI interface.",
+        "message": (
+            f"Successfully rendered {self.template_name} UI interface. The map"
+            " and all text fields you passed have already been displayed to the"
+            " user; do not repeat the summary, place list, or details in your"
+            " follow-up response."
+        ),
     }
 
 

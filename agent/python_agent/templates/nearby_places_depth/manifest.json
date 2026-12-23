@@ -1,6 +1,7 @@
 {
   "intent": "NEARBY_PLACES_DEPTH",
   "surface_prefix": "nearby-places-depth-surface",
+  "max_results": 4,
   "archetype": "Specified small counts (2 to 4 places) or qualitative constraints benefiting from deep reasoning and individualized recommendations near a location (e.g., '3 hidden gem activities', 'parks for my labradoodle', 'quiet romantic dinner spots near the hotel').",
   "empty_fallback_text": "No places matching your criteria could be found nearby.",
   "tool_description": "Renders an in-depth nearby places map and curated list UI (2 to 4 places, default 3) with individualized reasoning for each recommendation.",

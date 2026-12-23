@@ -281,10 +281,16 @@ def merge_template(
   data_copy = copy.deepcopy(data)
   data_copy["catalog_id"] = catalog_id
 
-  # 1. Bound every top-level collection to keep payload size predictable.
+  # 1. Bound every top-level collection to keep payload size predictable,
+  #    applying the bundle's max_results cap if it is smaller.
+  effective_limit = (
+      bundle.effective_max_results(max_list_size)
+      if bundle is not None
+      else max_list_size
+  )
   for key, value in list(data_copy.items()):
     if isinstance(value, list):
-      data_copy[key] = value[:max_list_size]
+      data_copy[key] = value[:effective_limit]
 
   # 2. Validate through the bundle's schema. The schema owns every
   #    normalization, derived field, and non-empty constraint, so a collection

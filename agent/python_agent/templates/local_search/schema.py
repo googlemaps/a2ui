@@ -94,8 +94,8 @@ class LocalSearchExtractorSchema(BaseModel):
   places: list[PlacePin] = Field(
       min_length=1,
       description=(
-          "Grounded places found (return 5 places by default, or the exact"
-          " count requested by the user if possible)."
+          "Grounded places found (5 by default, or the requested count up to"
+          " 5)."
       ),
   )
   anchor_marker: Pin | None = Field(

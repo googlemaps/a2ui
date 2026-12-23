@@ -9,8 +9,8 @@ description: Extractor skill for local place search queries. Extracts location a
 
 Extract structured parameters for local searches using verified Google Maps
 results. Return 5 grounded places in `places` by default (or the exact count
-requested by the user if possible), and follow `LocalSearchExtractorSchema`
-field descriptions and the shared style guidelines.
+requested by the user, up to 5), and follow `LocalSearchExtractorSchema` field
+descriptions and the shared style guidelines.
 
 ## Multi-Step Location Resolution Policy (Anchored Search)
 

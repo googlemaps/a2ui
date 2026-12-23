@@ -477,6 +477,38 @@ class TestBundleHandOff(unittest.IsolatedAsyncioTestCase):
     self.assertEqual(result["status"], "success")
     self.assertIs(merge.call_args.kwargs["bundle"], bundle)
 
+  async def test_from_bundle_clamps_max_list_size_and_on_rendered_data(self):
+    """Tests that from_bundle caps max_list_size and on_rendered data."""
+    captured = []
+    tool = _make_bundle_tool(
+        "local_search",
+        max_list_size=10,
+        on_rendered=lambda _ctx, _msgs, data: captured.append(data),
+    )
+    self.assertEqual(tool.max_list_size, 5)
+
+    places = [
+        {
+            "placeId": f"ChIJ{i}",
+            "name": f"Place {i}",
+            "lat": 47.6 + i * 0.01,
+            "lng": -122.3,
+        }
+        for i in range(8)
+    ]
+    result = await tool.run_async(
+        args={
+            "heading": "8 Places",
+            "summary": "Here are places.",
+            "places": places,
+        },
+        tool_context=MockToolContext(),
+    )
+    self.assertEqual(result["status"], "success")
+    self.assertEqual(len(captured), 1)
+    self.assertEqual(len(captured[0]["places"]), 5)
+    self.assertEqual(len(captured[0]["markers"]), 5)
+
 
 if __name__ == "__main__":
   unittest.main()

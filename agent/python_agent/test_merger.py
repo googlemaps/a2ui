@@ -1168,5 +1168,49 @@ class TestMergerZipImportedPackage(unittest.TestCase):
     self.assertTrue(surface_id.startswith("text_only_surface_"))
 
 
+class TestPerTemplateMaxResults(unittest.TestCase):
+  """Tests that merge_template limits list size to bundle.max_results."""
+
+  def test_local_search_clamped_to_five(self):
+    """Caps local_search places at 5 even when max_list_size is higher."""
+    data = {
+        "surface_id": "test-surface",
+        "heading": "8 Places",
+        "summary": "Places.",
+        "places": [
+            {
+                "placeId": f"ChIJ{i}",
+                "name": f"Place {i}",
+                "lat": 47.6 + i * 0.01,
+                "lng": -122.3,
+            }
+            for i in range(8)
+        ],
+    }
+    result = merge_template("local_search", data, max_list_size=10)
+    places = result[2]["updateDataModel"]["value"]["places"]
+    self.assertEqual(len(places), 5)
+
+  def test_nearby_places_depth_clamped_to_four(self):
+    """Caps nearby_places_depth places at 4 even when max_list_size is higher."""
+    data = {
+        "surface_id": "test-surface",
+        "heading": "6 Places",
+        "places": [
+            {
+                "placeId": f"ChIJ{i}",
+                "name": f"Place {i}",
+                "lat": 47.6 + i * 0.01,
+                "lng": -122.3,
+                "description": f"Description {i}",
+            }
+            for i in range(6)
+        ],
+    }
+    result = merge_template("nearby_places_depth", data, max_list_size=10)
+    places = result[2]["updateDataModel"]["value"]["places"]
+    self.assertEqual(len(places), 4)
+
+
 if __name__ == "__main__":
   unittest.main()
