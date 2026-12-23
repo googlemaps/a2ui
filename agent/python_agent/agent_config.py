@@ -18,6 +18,8 @@ import dataclasses
 import enum
 from typing import Optional
 
+DEFAULT_MAX_LIST_SIZE = 10
+
 
 class FallbackMode(str, enum.Enum):
   """Fallback strategy when template validation fails."""
@@ -43,7 +45,7 @@ class AgentConfig:
         alongside Google Maps in Vertex AI. Defaults to True.
   """
 
-  max_list_size: int = 5
+  max_list_size: int = DEFAULT_MAX_LIST_SIZE
   router_model: str = "gemini/gemini-3.5-flash-lite"
   template_model: str = "gemini/gemini-3.5-flash-lite"
   generic_model: str = "gemini/gemini-3.7-flash"

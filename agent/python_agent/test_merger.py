@@ -1168,5 +1168,45 @@ class TestMergerZipImportedPackage(unittest.TestCase):
     self.assertTrue(surface_id.startswith("text_only_surface_"))
 
 
+class TestDefaultMaxListSize(unittest.TestCase):
+  """Verifies merge_template defaults to DEFAULT_MAX_LIST_SIZE (10)."""
+
+  def test_merge_template_defaults_to_ten_for_uncapped_bundle(self):
+    """Verifies uncapped bundles default to 10 places in merge_template."""
+    registry = template_registry.TemplateRegistry()
+    base = registry.get_bundle("local_search")
+    assert base is not None
+    uncapped_bundle = template_registry.TemplateBundle(
+        name="uncapped_local_search",
+        intent="UNCAPPED_LOCAL_SEARCH",
+        surface_prefix="uncapped-surface",
+        archetype=base.archetype,
+        few_shot_examples=base.few_shot_examples,
+        schema_cls=base.schema_cls,
+        layout_path=base.layout_path,
+        skill_dir=base.skill_dir,
+        bundle_dir=base.bundle_dir,
+    )
+    data = {
+        "surface_id": "test-surface",
+        "heading": "12 Places",
+        "summary": "Places.",
+        "places": [
+            {
+                "placeId": f"ChIJ{i}",
+                "name": f"Place {i}",
+                "lat": 47.6 + i * 0.01,
+                "lng": -122.3,
+            }
+            for i in range(12)
+        ],
+    }
+    result = merge_template(
+        "uncapped_local_search", data, bundle=uncapped_bundle
+    )
+    places = result[2]["updateDataModel"]["value"]["places"]
+    self.assertEqual(len(places), 10)
+
+
 if __name__ == "__main__":
   unittest.main()

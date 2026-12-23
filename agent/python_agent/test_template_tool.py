@@ -23,6 +23,7 @@ from a2a.types import DataPart
 from google.adk.tools.tool_context import ToolContext
 
 import agent
+import agent_config
 import template_registry
 import template_tool
 
@@ -476,6 +477,18 @@ class TestBundleHandOff(unittest.IsolatedAsyncioTestCase):
 
     self.assertEqual(result["status"], "success")
     self.assertIs(merge.call_args.kwargs["bundle"], bundle)
+
+
+class TestDefaultMaxListSize(unittest.TestCase):
+  """Tests that default max_list_size is 10 across config and tools."""
+
+  def test_default_max_list_size_is_ten(self):
+    self.assertEqual(agent_config.DEFAULT_MAX_LIST_SIZE, 10)
+    self.assertEqual(agent_config.AgentConfig().max_list_size, 10)
+    tool = BaseTemplateTool(name="t", description="d", template_name="x")
+    self.assertEqual(tool.max_list_size, 10)
+    self.assertEqual(TemplateToolset().max_list_size, 10)
+    self.assertEqual(RenderTextOnlyTemplateTool().max_list_size, 1)
 
 
 if __name__ == "__main__":
