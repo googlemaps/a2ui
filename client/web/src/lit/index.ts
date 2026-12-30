@@ -14,6 +14,10 @@
  limitations under the License.
  */
 
+// Import first so the default Markdown renderer is registered before
+// `./a2ui_renderer` defines `<maui-providers>` and upgrades static HTML.
+import './register_default_markdown';
+
 export {A2UIClient} from './a2ui_client';
 export {A2UIRenderer, type TimelineItem} from './a2ui_renderer';
 export {mapsAgenticUICatalog} from './catalog';
