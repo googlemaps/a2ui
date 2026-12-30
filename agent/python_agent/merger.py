@@ -36,6 +36,7 @@ import uuid
 
 import pydantic
 
+import agent_config
 import template_registry
 
 logger = logging.getLogger(__name__)
@@ -227,7 +228,7 @@ def preload_layouts(template_names: Iterable[str] | None = None) -> None:
 def merge_template(
     template_name: str,
     data: dict[str, Any],
-    max_list_size: int = 5,
+    max_list_size: int = agent_config.DEFAULT_MAX_LIST_SIZE,
     catalog_id: str = DEFAULT_CATALOG_ID,
     *,
     bundle: template_registry.TemplateBundle | None = None,

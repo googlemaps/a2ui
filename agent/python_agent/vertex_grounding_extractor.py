@@ -23,6 +23,7 @@ from google import genai
 from google.genai import types
 import pydantic
 
+import agent_config
 from agent import GROUNDED_TEXT_BASE_INSTRUCTION
 
 logger = logging.getLogger(__name__)
@@ -197,7 +198,7 @@ CRITICAL RULES:
       self,
       query: str,
       schema_cls: type[T],
-      max_places: int = 5,
+      max_places: int = agent_config.DEFAULT_MAX_LIST_SIZE,
       skill_instructions: str = "",
   ) -> T:
     """Runs one grounded turn and returns validated template parameters.

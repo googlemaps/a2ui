@@ -781,6 +781,20 @@ class VertexGroundingExtractorTest(unittest.IsolatedAsyncioTestCase):
         )
     )
 
+  async def test_extract_defaults_max_places_to_ten(self):
+    """Tests that extract() defaults max_places to 10."""
+    mock_response = _create_mock_response(
+        json_data=_create_local_search_payload(
+            [_create_place_pin_dict("Test Cafe", place_id="ChIJ_CAFE")]
+        ),
+    )
+    mock_generate = self._mock_out_generate_content(mock_response)
+
+    await self.extractor.extract("coffee shops", LocalSearchExtractorSchema)
+
+    instruction = mock_generate.call_args.kwargs["config"].system_instruction
+    self.assertIn("at most 10 places", instruction)
+
 
 if __name__ == "__main__":
   unittest.main()

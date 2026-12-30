@@ -153,13 +153,13 @@ export class GoogleMap extends A2uiLitElement<typeof GoogleMapApi> {
   };
 
   // Force Lit renderer to respect shadowRootOptions.
-  protected override createRenderRoot() {
+  protected override createRenderRoot(): ShadowRoot {
     const renderRoot = this.attachShadow(
-      (this.constructor as typeof LitElement).shadowRootOptions,
+        (this.constructor as typeof LitElement).shadowRootOptions,
     );
     adoptStyles(
-      renderRoot,
-      (this.constructor as typeof LitElement).elementStyles,
+        renderRoot,
+        (this.constructor as typeof LitElement).elementStyles,
     );
     return renderRoot;
   }
@@ -451,10 +451,15 @@ export class GoogleMap extends A2uiLitElement<typeof GoogleMapApi> {
           '1px solid var(--gmp-mat-color-outline-decorative, light-dark(#ccc, #333))',
     };
 
+    // gmp-map-3d accepts a "lat,lng,alt" string attribute via a custom
+    // converter stripped from its .d.ts declarations.
+    // tslint:disable-next-line:no-any
+    const centerAttr = `${lat},${lng},0` as any;
+
     return html`
       <section aria-label="${UIStrings.MAP_VIEW}" style=${styleMap(style)}>
         ${routes.length > 0 && !this.routesLoaded ? nothing : html`<gmp-map-3d
-          center="${lat},${lng},0"
+          center=${centerAttr}
           tilt="${tilt}"
           mode="${mode}"
           max-tilt=${mode === 'ROADMAP' ? '0' : nothing}

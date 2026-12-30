@@ -53,6 +53,7 @@ import pydantic
 from a2ui.inference_formats.direct_json import DirectJsonParser
 from a2ui.core.catalog import CatalogApi
 from a2ui.core.exceptions import A2uiError
+import agent_config
 from merger import DEFAULT_CATALOG_ID
 from merger import merge_template
 from template_registry import (
@@ -91,7 +92,7 @@ class BaseTemplateTool(BaseTool):
       template_name: str | None = None,
       schema_class: type[pydantic.BaseModel] | None = None,
       catalog: CatalogApi | None = None,
-      max_list_size: int = 5,
+      max_list_size: int = agent_config.DEFAULT_MAX_LIST_SIZE,
       surface_id_prefix: str | None = None,
       catalog_id: str = DEFAULT_CATALOG_ID,
       on_rendered: RenderedMessagesHook | None = None,
@@ -123,7 +124,7 @@ class BaseTemplateTool(BaseTool):
       bundle: TemplateBundle,
       *,
       catalog: CatalogApi | None = None,
-      max_list_size: int = 5,
+      max_list_size: int = agent_config.DEFAULT_MAX_LIST_SIZE,
       catalog_id: str = DEFAULT_CATALOG_ID,
       on_rendered: RenderedMessagesHook | None = None,
       **kwargs: Any,
@@ -340,7 +341,12 @@ class BaseTemplateTool(BaseTool):
         "surface_id": validated_data["surface_id"],
         "template": self.template_name,
         "latency_ms": round(elapsed_ms, 2),
-        "message": f"Successfully rendered {self.template_name} UI interface.",
+        "message": (
+            f"Successfully rendered {self.template_name} UI interface. The map"
+            " and all text fields you passed have already been displayed to the"
+            " user; do not repeat the summary, place list, or details in your"
+            " follow-up response."
+        ),
     }
 
 
@@ -383,7 +389,7 @@ class TemplateToolset(BaseToolset):
       *,
       template_registry: TemplateRegistry | None = None,
       catalog: CatalogApi | None = None,
-      max_list_size: int = 5,
+      max_list_size: int = agent_config.DEFAULT_MAX_LIST_SIZE,
       tool_filter: Optional[Union[ToolPredicate, list[str]]] = None,
       tool_name_prefix: Optional[str] = None,
       catalog_id: str = DEFAULT_CATALOG_ID,
